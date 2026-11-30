@@ -1,0 +1,360 @@
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Iva's Advent Table</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a chalkboard periodic table, H to Cr, one element per day of Advent.
+   Desktop keeps real periodic positions with the title in the table's gap; phones get a 4-column grid. */
+:root {
+  --board: #1f2b26;
+  --board-deep: #17211d;
+  --chalk: #ecebe4;
+  --chalk-dim: #8f9a93;
+  --chalk-faint: #4a5a52;
+  --red: #e2614f;
+  --sky: #9fc7d8;
+  --display: "Cabin Sketch", "Comic Sans MS", cursive;
+  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--board);
+  background-image: radial-gradient(ellipse at 30% 20%, #26342e 0%, var(--board) 55%, var(--board-deep) 100%);
+  background-attachment: fixed;
+  color: var(--chalk);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+#dust { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+.head h1 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1; margin: 0 0 10px;
+  letter-spacing: 0.01em; text-wrap: balance;
+}
+.head h1 .star { color: var(--red); }
+.head p { margin: 0; color: var(--chalk-dim); max-width: 46ch; }
+.head .today { margin-top: 12px; font-family: var(--mono); font-size: 0.8rem; color: var(--sky); letter-spacing: 0.04em; text-transform: uppercase; }
+
+.table {
+  display: grid; gap: 8px; margin-top: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.head { grid-column: 1 / -1; }
+.el {
+  position: relative; aspect-ratio: 1 / 1; max-width: 100%;
+  border: 2px solid var(--chalk-faint); border-radius: 4px;
+  background: rgba(255,255,255,0.02);
+  color: var(--chalk-faint); font: inherit; text-align: left;
+  padding: 6px 7px; display: flex; flex-direction: column; justify-content: space-between;
+  cursor: not-allowed; transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.el .n { font-family: var(--mono); font-size: 0.72rem; line-height: 1; }
+.el .sym { font-family: var(--display); font-weight: 700; font-size: clamp(1.5rem, 7vw, 2.2rem); line-height: 1; text-align: center; }
+.el .name { font-size: 0.66rem; line-height: 1.1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el .date { position: absolute; top: 6px; right: 7px; font-family: var(--mono); font-size: 0.62rem; line-height: 1; }
+.el.locked { border-style: dashed; }
+.el.open { cursor: pointer; color: var(--chalk); border-color: var(--chalk-dim); }
+.el.open:hover, .el.open:focus-visible { transform: translateY(-2px) rotate(-1deg); border-color: var(--chalk); outline: none; }
+.el.open:focus-visible { box-shadow: 0 0 0 3px var(--sky); }
+.el.today { border-color: var(--red); box-shadow: 0 0 0 1px var(--red), 0 0 22px rgba(226,97,79,0.35); }
+.el.today .date { color: var(--red); }
+.el.seen { background: rgba(236,235,228,0.07); }
+.el.seen::after {
+  content: "✓"; position: absolute; bottom: 4px; right: 6px;
+  font-family: var(--display); font-size: 0.9rem; color: var(--red);
+}
+.legend { margin-top: 22px; font-family: var(--mono); font-size: 0.74rem; color: var(--chalk-dim); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.legend b { color: var(--red); font-weight: 500; }
+
+@media (min-width: 820px) {
+  .table { grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 6px; }
+  .head { grid-column: 3 / 13; grid-row: 1 / 4; align-self: center; padding: 0 20px; }
+  .el .sym { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  .el .name { font-size: 0.6rem; }
+  .el .date { font-size: 0.56rem; }
+}
+
+/* Door */
+dialog {
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  padding: 0; border: 2px solid var(--chalk-dim); border-radius: 6px;
+  background: var(--board-deep); color: var(--chalk);
+  overflow: auto;
+}
+dialog::backdrop { background: rgba(10,14,12,0.72); }
+.door { padding: 22px 22px 26px; display: grid; gap: 16px; }
+.door-top { display: flex; gap: 16px; align-items: center; }
+.door-tile {
+  flex: 0 0 auto; width: 84px; height: 84px; border: 2px solid var(--red); border-radius: 4px;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 6px 7px;
+}
+.door-tile .n { font-family: var(--mono); font-size: 0.75rem; }
+.door-tile .sym { font-family: var(--display); font-weight: 700; font-size: 2.2rem; line-height: 1; text-align: center; }
+.door-top h2 { margin: 0; font-family: var(--display); font-size: 1.9rem; line-height: 1.05; text-wrap: balance; }
+.door-top .when { font-family: var(--mono); font-size: 0.75rem; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.fact p { margin: 0; }
+.fact { margin: 0; font-size: 0.92rem; color: var(--sky); border-left: 2px dashed var(--chalk-faint); padding-left: 12px; }
+.fact span { font-family: var(--mono); font-size: 0.7rem; display: block; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.gift { display: grid; gap: 14px; }
+.gift h3 { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+.gift p { margin: 0; white-space: pre-wrap; }
+.gift img, .gift video { width: 100%; border-radius: 4px; border: 2px solid var(--chalk-faint); display: block; background: #000; }
+.gift audio { width: 100%; }
+.gift a.btn { justify-self: start; }
+.from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
+.pending { color: var(--chalk-dim); font-style: italic; }
+.btn {
+  font: 700 0.95rem var(--body); color: var(--board-deep); background: var(--chalk);
+  border: 0; border-radius: 3px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block;
+}
+.btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.close-row { display: flex; justify-content: flex-end; }
+.close-row .btn { background: transparent; color: var(--chalk); border: 2px solid var(--chalk-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .el { transition: none; }
+  .el.open:hover { transform: none; }
+}
+</style>
+
+<canvas id="dust" aria-hidden="true"></canvas>
+<main class="wrap">
+  <div class="table" id="table">
+    <header class="head">
+      <h1><span id="title">Iva's Advent Table</span> <span class="star">*</span></h1>
+      <p id="intro">Twenty-four elements, one for each day until Christmas. Each one opens on its own date, Utrecht time. Something from home is inside.</p>
+      <div class="today" id="today"></div>
+    </header>
+  </div>
+  <div class="legend">
+    <span>Element number = day of December</span>
+    <span><b>Red ring</b> today</span>
+    <span>Dashed: not yet</span>
+    <span>✓ opened</span>
+  </div>
+</main>
+
+<dialog id="door" aria-labelledby="door-title">
+  <div class="door">
+    <div class="door-top">
+      <div class="door-tile"><span class="n" id="d-n"></span><span class="sym" id="d-sym"></span></div>
+      <div>
+        <div class="when" id="d-when"></div>
+        <h2 id="door-title"></h2>
+      </div>
+    </div>
+    <div class="gift" id="d-gift"></div>
+    <div class="fact" id="d-factbox"><span>Element note</span><p id="d-fact"></p></div>
+    <div class="close-row"><button class="btn" id="d-close" type="button">Close</button></div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  var YEAR = 2026;
+  var TZ = "Europe/Amsterdam";
+  var PREVIEW = /preview(\.html)?$/.test(location.pathname);
+  // [symbol, name, periodic column, periodic row]
+  var ELEMENTS = [
+    ["H","Hydrogen",1,1],
+    ["He","Helium",18,1],
+    ["Li","Lithium",1,2],
+    ["Be","Beryllium",2,2],
+    ["B","Boron",13,2],
+    ["C","Carbon",14,2],
+    ["N","Nitrogen",15,2],
+    ["O","Oxygen",16,2],
+    ["F","Fluorine",17,2],
+    ["Ne","Neon",18,2],
+    ["Na","Sodium",1,3],
+    ["Mg","Magnesium",2,3],
+    ["Al","Aluminium",13,3],
+    ["Si","Silicon",14,3],
+    ["P","Phosphorus",15,3],
+    ["S","Sulphur",16,3],
+    ["Cl","Chlorine",17,3],
+    ["Ar","Argon",18,3],
+    ["K","Potassium",1,4],
+    ["Ca","Calcium",2,4],
+    ["Sc","Scandium",3,4],
+    ["Ti","Titanium",4,4],
+    ["V","Vanadium",5,4],
+    ["Cr","Chromium",6,4]
+  ];
+
+  var days = {};
+  var table = document.getElementById("table");
+  var dialog = document.getElementById("door");
+  var desktop = window.matchMedia("(min-width: 820px)");
+
+  function amsterdamToday() {
+    var parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = +p.value; });
+    return o;
+  }
+  function openUpTo() {
+    if (PREVIEW) return 24;
+    var t = amsterdamToday();
+    if (t.year > YEAR) return 24;
+    if (t.year < YEAR || t.month < 12) return 0;
+    return Math.min(t.day, 24);
+  }
+  function todayNum() {
+    var t = amsterdamToday();
+    return (t.year === YEAR && t.month === 12 && t.day <= 24) ? t.day : 0;
+  }
+
+  function seen() { try { return JSON.parse(localStorage.getItem("seen") || "[]"); } catch (e) { return []; } }
+  function markSeen(n) {
+    try { var s = seen(); if (s.indexOf(n) < 0) { s.push(n); localStorage.setItem("seen", JSON.stringify(s)); } } catch (e) {}
+  }
+
+  function render() {
+    Array.prototype.slice.call(table.querySelectorAll(".el")).forEach(function (e) { e.remove(); });
+    var upTo = openUpTo(), today = todayNum(), s = seen();
+    var label = document.getElementById("today");
+    if (PREVIEW) label.textContent = "Preview: every door is open here. Iva's page opens one a day.";
+    else if (upTo === 0) label.textContent = "First element opens 1 December";
+    else if (today) label.textContent = "Today: element " + today + ", " + ELEMENTS[today - 1][1];
+    else label.textContent = "All 24 elements are open. Happy Christmas.";
+
+    ELEMENTS.forEach(function (el, i) {
+      var n = i + 1, isOpen = n <= upTo;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "el " + (isOpen ? "open" : "locked") + (n === today ? " today" : "") + (isOpen && s.indexOf(n) >= 0 ? " seen" : "");
+      if (desktop.matches) { b.style.gridColumn = el[2]; b.style.gridRow = el[3]; }
+      b.setAttribute("aria-label", el[1] + ", day " + n + (isOpen ? "" : ", opens " + n + " December"));
+      if (!isOpen) b.setAttribute("aria-disabled", "true");
+      [["n", n], ["sym", el[0]], ["name", el[1]]].forEach(function (pair) {
+        var sp = document.createElement("span"); sp.className = pair[0]; sp.textContent = pair[1]; b.appendChild(sp);
+      });
+      b.addEventListener("click", function () { if (n <= openUpTo()) openDoor(n); });
+      table.appendChild(b);
+    });
+  }
+
+
+  function parseDays(txt) {
+    var out = { days: {} }, cur = null, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note)\s*:\s*(.*)$/i;
+    txt.replace(/\r/g, "").split("\n").forEach(function (line) {
+      if (/^\s*#/.test(line)) return;
+      var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
+      if (m) { cur = out.days[m[1]] = { media: [], lines: [] }; return; }
+      var k = line.match(keys);
+      if (k) {
+        var key = k[1].toLowerCase(), val = k[2].trim();
+        if (!cur) { if (key === "title" || key === "intro") out[key] = val; return; }
+        if (key === "photo" || key === "video" || key === "audio") { if (val) cur.media.push({ type: key === "photo" ? "image" : key, src: val }); }
+        else cur[key] = val;
+        return;
+      }
+      if (cur) cur.lines.push(line);
+    });
+    Object.keys(out.days).forEach(function (n) {
+      var d = out.days[n], l = d.lines;
+      while (l.length && !l[0].trim()) l.shift();
+      while (l.length && !l[l.length - 1].trim()) l.pop();
+      d.message = l.join("\n");
+      d.hasGift = !!(d.heading || d.message || d.link || d.media.length);
+    });
+    return out;
+  }
+  function mediaUrl(name) {
+    if (/^https:\/\//.test(name)) return name;
+    return /^[\w.\- ]+$/.test(name) ? "media/" + encodeURIComponent(name) : null;
+  }
+  function safeUrl(u) { return typeof u === "string" && /^https:\/\//.test(u) ? u : null; }
+
+  function openDoor(n) {
+    var el = ELEMENTS[n - 1], d = days[String(n)];
+    document.getElementById("d-n").textContent = n;
+    document.getElementById("d-sym").textContent = el[0];
+    document.getElementById("d-when").textContent = n + " December";
+    document.getElementById("door-title").textContent = el[1];
+    var factBox = document.getElementById("d-factbox");
+    document.getElementById("d-fact").textContent = (d && d.note) || "";
+    factBox.hidden = !(d && d.note);
+    var g = document.getElementById("d-gift");
+    g.textContent = "";
+    if (!d || !d.hasGift) {
+      var p = document.createElement("p"); p.className = "pending";
+      p.textContent = "Still being put together at home. Check back later today.";
+      g.appendChild(p);
+    } else {
+      if (d.heading) { var h = document.createElement("h3"); h.textContent = d.heading; g.appendChild(h); }
+      d.media.forEach(function (m) {
+        var src = mediaUrl(m.src); if (!src) return;
+        var node;
+        if (m.type === "video") { node = document.createElement("video"); node.controls = true; node.playsInline = true; node.preload = "metadata"; }
+        else if (m.type === "audio") { node = document.createElement("audio"); node.controls = true; }
+        else { node = document.createElement("img"); node.alt = ""; node.loading = "lazy"; }
+        node.src = src; g.appendChild(node);
+      });
+      if (d.message) { var t = document.createElement("p"); t.textContent = d.message; g.appendChild(t); }
+      if (d.link && safeUrl(d.link)) {
+        var a = document.createElement("a"); a.className = "btn"; a.href = d.link; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = d.button || "Open"; g.appendChild(a);
+      }
+      if (d.from) { var f = document.createElement("div"); f.className = "from"; f.textContent = "From " + d.from; g.appendChild(f); }
+      if (!PREVIEW) markSeen(n);
+    }
+    dialog.showModal();
+    render();
+  }
+
+  document.getElementById("d-close").addEventListener("click", function () { dialog.close(); });
+  dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", function () {
+    Array.prototype.slice.call(dialog.querySelectorAll("video,audio")).forEach(function (m) { m.pause(); });
+  });
+  desktop.addEventListener ? desktop.addEventListener("change", render) : desktop.addListener(render);
+
+  render();
+  fetch("days.txt", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; })
+    .then(function (txt) {
+      var parsed = parseDays(txt || "");
+      days = parsed.days;
+      if (parsed.title) { document.getElementById("title").textContent = parsed.title; document.title = parsed.title; }
+      if (parsed.intro) document.getElementById("intro").textContent = parsed.intro;
+    }).catch(function () {});
+  // Re-check at midnight without a reload
+  setInterval(render, 60000);
+
+  // Chalk dust: slow falling specks, like snow off a blackboard
+  var c = document.getElementById("dust"), ctx = c.getContext("2d");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var specks = [], W, H;
+  function size() {
+    var dpr = window.devicePixelRatio || 1;
+    W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    specks = [];
+    var count = Math.round(W * H / 14000);
+    for (var i = 0; i < count; i++) specks.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.4, v: Math.random() * 0.25 + 0.08, a: Math.random() * 0.35 + 0.1, w: Math.random() * 6.28 });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    specks.forEach(function (s) {
+      if (!reduce) { s.y += s.v; s.w += 0.01; s.x += Math.sin(s.w) * 0.15; if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; } }
+      ctx.globalAlpha = s.a; ctx.fillStyle = "#ecebe4"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+    });
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  size(); draw();
+  window.addEventListener("resize", function () { size(); if (reduce) draw(); });
+})();
+</script>

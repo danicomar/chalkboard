@@ -1,0 +1,91 @@
+# IVA'S ADVENT CALENDAR: YOUR WORDS GO HERE
+#
+# Lines starting with # are notes for you. They never show on the page.
+#
+# Under each day you can use these labels (all optional):
+#   Heading:  a short title for the gift
+#   Photo:    the name of a photo you put in the media folder, e.g. tree.jpg
+#   Video:    the name of a video in the media folder, e.g. memory.mp4
+#   Audio:    the name of a voice note in the media folder, e.g. hello.m4a
+#   Link:     a web address starting with https://
+#   Button:   the words on the link button, e.g. Listen on Spotify
+#   From:     who it's from, e.g. Dad
+#   Note:     the small science note at the bottom. Delete the line to hide it.
+#
+# Anything else you type under a day is your message. Blank lines are kept.
+# A day with nothing but a Note tells her the gift is still being put together.
+
+Title: Iva's Advent Table
+Intro: Twenty-four elements, one for each day until Christmas. Each one opens on its own date, Utrecht time. Something from home is inside.
+
+=== Day 1 ===
+Note: Most of the universe is hydrogen. Count atoms, and most of you is too.
+
+=== Day 2 ===
+Note: Found in the light of the Sun decades before anyone found it on Earth.
+
+=== Day 3 ===
+Note: The reason your phone and your bike lights still work after a long ride.
+
+=== Day 4 ===
+Note: Light and very stiff. The James Webb telescope's mirrors are made of it.
+
+=== Day 5 ===
+Note: Borosilicate glass is why lab beakers don't crack when you heat them.
+
+=== Day 6 ===
+Note: The backbone of every molecule you study. Also of very expensive bike frames.
+
+=== Day 7 ===
+Note: 78% of every breath, and in every base of your DNA.
+
+=== Day 8 ===
+Note: Cold water holds more of it than warm water. Good news for the fish in your Sunday river.
+
+=== Day 9 ===
+Note: The most reactive element there is. Every bond it makes, it means.
+
+=== Day 10 ===
+Note: Real neon glows red-orange. Most "neon" signs in other colours are a different gas.
+
+=== Day 11 ===
+Note: Keeps your nerves firing. Also why the soy sauce at work tastes so good.
+
+=== Day 12 ===
+Note: The chalk acrobats put on their hands is magnesium carbonate.
+
+=== Day 13 ===
+Note: Once a luxury metal for royal cutlery. Now in bike rims all over Utrecht.
+
+=== Day 14 ===
+Note: Every chip in every app you use runs on it.
+
+=== Day 15 ===
+Note: Holds your DNA together, one phosphate at a time.
+
+=== Day 16 ===
+Note: Smells of rotten eggs, yet holds your proteins in shape.
+
+=== Day 17 ===
+Note: Why the swimming pool smells like the swimming pool. Your river doesn't.
+
+=== Day 18 ===
+Note: Almost 1% of the air, and it reacts with nothing. Admirably calm.
+
+=== Day 19 ===
+Note: Bananas, nerve signals, and a lovely lilac flame.
+
+=== Day 20 ===
+Note: Your bones. And your blackboard chalk.
+
+=== Day 21 ===
+Note: A pinch of it in aluminium makes light, strong bike frames.
+
+=== Day 22 ===
+Note: As strong as steel at about half the weight, and it never rusts.
+
+=== Day 23 ===
+Note: Chrome vanadium steel is what good spanners are made of.
+
+=== Day 24 ===
+Note: The shine on old bike handlebars. And the last door before Christmas.
