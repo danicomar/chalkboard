@@ -1,4 +1,4 @@
-# IVA'S ADVENT CALENDAR: YOUR WORDS GO HERE
+# IVA’S ADVENT CALENDAR: YOUR WORDS GO HERE
 #
 # Lines starting with # are notes for you. They never show on the page.
 #
@@ -15,11 +15,11 @@
 # Anything else you type under a day is your message. Blank lines are kept.
 # A day with nothing but a Note tells her the gift is still being put together.
 
-Title: Iva's Advent Table
-Intro: Twenty-four elements, one for each day until Christmas. Each one opens on its own date, Utrecht time. Something from home is inside.
+Title: Iva’s Advent Table
+Intro: Something from mum and dad an elves, inside every element until Christmas. Each one opens on its own date, Utrecht time.
 
 === Day 1 ===
-Note: Most of the universe is hydrogen. Count atoms, and most of you is too.
+Note: Most of you is hydrogen, including that insta-smile we get to see more and more these days.
 
 === Day 2 ===
 Note: Found in the light of the Sun decades before anyone found it on Earth.
