@@ -16,7 +16,7 @@
 # A day with nothing but a Note tells her the gift is still being put together.
 
 Title: Iva’s Advent Table
-Intro: Something from mum and dad an elves, inside every element until Christmas. Each one opens on its own date, Utrecht time.
+Intro: Something from mum and dad and elves, inside every element until Christmas. Each one opens on its own date, Utrecht time.
 
 === Day 1 ===
 Photo: day01.jpg
