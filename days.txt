@@ -11,6 +11,7 @@
 #   Button:   the words on the link button, e.g. Listen on Spotify
 #   From:     who it's from, e.g. Dad
 #   Note:     the small science note at the bottom. Delete the line to hide it.
+#   Answer:   hidden under a Tap to reveal button below the note
 #
 # Anything else you type under a day is your message. Blank lines are kept.
 # A day with nothing but a Note tells her the gift is still being put together.
@@ -24,7 +25,8 @@ Note: Most of you is hydrogen, including that insta-smile we get to see more and
 
 === Day 2 ===
 Photo: day02.jpg
-Note: What did the scientist say when he found two isotopes of helium? He He...
+Note: What did the scientist say when he found two isotopes of helium?
+Answer: He He...
 
 === Day 3 ===
 Note: The reason your phone and your bike lights still work after a long ride.

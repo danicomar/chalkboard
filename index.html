@@ -114,6 +114,10 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .door-top h2 { margin: 0; font-family: var(--display); font-size: 1.9rem; line-height: 1.05; text-wrap: balance; }
 .door-top .when { font-family: var(--mono); font-size: 0.75rem; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
 .fact p { margin: 0; }
+#d-answer { margin-top: 10px; }
+#d-answer button { font: 500 0.8rem var(--mono); color: var(--chalk); background: transparent; border: 2px dashed var(--chalk-dim); border-radius: 3px; padding: 6px 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+#d-answer button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+#d-answer p { font-family: var(--display); font-size: 1.4rem; color: var(--chalk); }
 .fact { margin: 0; font-size: 0.92rem; color: var(--sky); border-left: 2px dashed var(--chalk-faint); padding-left: 12px; }
 .fact span { font-family: var(--mono); font-size: 0.7rem; display: block; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
 .gift { display: grid; gap: 14px; }
@@ -166,7 +170,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       </div>
     </div>
     <div class="gift" id="d-gift"></div>
-    <div class="fact" id="d-factbox"><span>Element note</span><p id="d-fact"></p></div>
+    <div class="fact" id="d-factbox"><span>Element note</span><p id="d-fact"></p><div id="d-answer"></div></div>
     <div class="close-row"><button class="btn" id="d-close" type="button">Close</button></div>
   </div>
 </dialog>
@@ -259,7 +263,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -297,7 +301,14 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     document.getElementById("door-title").textContent = el[1];
     var factBox = document.getElementById("d-factbox");
     document.getElementById("d-fact").textContent = (d && d.note) || "";
-    factBox.hidden = !(d && d.note);
+    var ans = document.getElementById("d-answer");
+    ans.textContent = "";
+    if (d && d.answer) {
+      var rb = document.createElement("button"); rb.type = "button"; rb.textContent = "Tap to reveal";
+      rb.addEventListener("click", function () { var ap = document.createElement("p"); ap.textContent = d.answer; ans.textContent = ""; ans.appendChild(ap); });
+      ans.appendChild(rb);
+    }
+    factBox.hidden = !(d && (d.note || d.answer));
     var g = document.getElementById("d-gift");
     g.textContent = "";
     if (!d || !d.hasGift) {
