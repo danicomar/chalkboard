@@ -26,6 +26,7 @@
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
+body { min-height: 100vh; }
 body {
   background: var(--board);
   background-image: radial-gradient(ellipse at 30% 20%, #26342e 0%, var(--board) 55%, var(--board-deep) 100%);
@@ -36,7 +37,7 @@ body {
   line-height: 1.5;
 }
 #dust { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 0; }
-html { background: var(--board-deep); }
+html { background: var(--board); }
 body { margin: 0; overflow-x: hidden; }
 .wrap {
   position: relative; z-index: 1;
@@ -58,7 +59,7 @@ body { margin: 0; overflow-x: hidden; }
   display: grid; gap: 8px; margin-top: 24px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.head { grid-column: 1 / -1; }
+.head { grid-column: 1 / -1; margin-bottom: 20px; }
 .el {
   position: relative; aspect-ratio: 1 / 1; max-width: 100%;
   border: 2px solid var(--chalk-faint); border-radius: 4px;
@@ -82,12 +83,14 @@ body { margin: 0; overflow-x: hidden; }
   content: "✓"; position: absolute; bottom: 4px; right: 6px;
   font-family: var(--display); font-size: 0.9rem; color: var(--red);
 }
-.legend { margin-top: 22px; font-family: var(--mono); font-size: 0.74rem; color: var(--chalk-dim); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.legend { margin-top: 32px; font-family: var(--mono); font-size: 0.74rem; color: var(--chalk-dim); display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .legend b { color: var(--red); font-weight: 500; }
 
 @media (min-width: 820px) {
   .table { grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 6px; }
-  .head { grid-column: 3 / 13; grid-row: 1 / 4; align-self: center; padding: 0 20px; }
+  .head { grid-column: 3 / 13; grid-row: 1 / 4; align-self: center; padding: 0 48px; margin-bottom: 0; }
+  .table { gap: 8px; }
+  .el .n { font-size: 0.6rem; }
   .el .sym { font-size: clamp(1.4rem, 2.4vw, 2rem); }
   .el .name { font-size: 0.6rem; }
   .el .date { font-size: 0.56rem; }
@@ -148,10 +151,9 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     </header>
   </div>
   <div class="legend">
-    <span>Element number = day of December</span>
-    <span><b>Red ring</b> today</span>
-    <span>Dashed: not yet</span>
-    <span>✓ opened</span>
+    <span><b>Red ring</b> = today</span>
+    <span>Dashed = not yet</span>
+    <span><b>✓</b> = opened</span>
   </div>
 </main>
 
@@ -248,7 +250,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (desktop.matches) { b.style.gridColumn = el[2]; b.style.gridRow = el[3]; }
       b.setAttribute("aria-label", el[1] + ", day " + n + (isOpen ? "" : ", opens " + n + " December"));
       if (!isOpen) b.setAttribute("aria-disabled", "true");
-      [["n", n], ["sym", el[0]], ["name", el[1]]].forEach(function (pair) {
+      [["n", n + " DEC"], ["sym", el[0]], ["name", el[1]]].forEach(function (pair) {
         var sp = document.createElement("span"); sp.className = pair[0]; sp.textContent = pair[1]; b.appendChild(sp);
       });
       b.addEventListener("click", function () { if (n <= openUpTo()) openDoor(n); });
