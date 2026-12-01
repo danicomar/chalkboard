@@ -1,4 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Iva's Advent Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +34,9 @@ body {
   font-size: 16px;
   line-height: 1.5;
 }
-#dust { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+#dust { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 0; }
+html { background: var(--board-deep); }
+body { margin: 0; overflow-x: hidden; }
 .wrap {
   position: relative; z-index: 1;
   max-width: 1180px; margin: 0 auto;
@@ -128,6 +134,8 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
   .el.open:hover { transform: none; }
 }
 </style>
+</head>
+<body>
 
 <canvas id="dust" aria-hidden="true"></canvas>
 <main class="wrap">
@@ -340,7 +348,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
   var specks = [], W, H;
   function size() {
     var dpr = window.devicePixelRatio || 1;
-    W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = window.innerWidth; H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     specks = [];
     var count = Math.round(W * H / 14000);
     for (var i = 0; i < count; i++) specks.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.4, v: Math.random() * 0.25 + 0.08, a: Math.random() * 0.35 + 0.1, w: Math.random() * 6.28 });
@@ -354,6 +362,9 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     if (!reduce) requestAnimationFrame(draw);
   }
   size(); draw();
-  window.addEventListener("resize", function () { size(); if (reduce) draw(); });
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { size(); if (reduce) draw(); }, 150); });
 })();
 </script>
+
+</body>
+</html>
