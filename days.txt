@@ -5,6 +5,7 @@
 # Under each day you can use these labels (all optional):
 #   Heading:  a short title for the gift
 #   Photo:    the name of a photo you put in the media folder, e.g. tree.jpg
+#             Add several Photo lines to make a swipeable gallery.
 #   Video:    the name of a video in the media folder, e.g. memory.mp4
 #   Audio:    the name of a voice note in the media folder, e.g. hello.m4a
 #   Link:     a web address starting with https://
@@ -29,7 +30,14 @@ Note: What did the scientist say when he found two isotopes of helium?
 Answer: He He...
 
 === Day 3 ===
-Note: The reason your phone and your bike lights still work after a long ride.
+Photo: day03-1.jpg
+Photo: day03-2.jpg
+Photo: day03-3.jpg
+Photo: day03-4.jpg
+Photo: day03-5.jpg
+Photo: day03-6.jpg
+Photo: day03-7.jpg
+Note: Element 3 has 3 protons and 3 electrons. A very magical number. It's also known that bonds of love are the strongest.
 
 === Day 4 ===
 Note: Light and very stiff. The James Webb telescope's mirrors are made of it.
