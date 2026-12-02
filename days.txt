@@ -11,7 +11,8 @@
 #   Link:     a web address starting with https://
 #   Button:   the words on the link button, e.g. Listen on Spotify
 #   From:     who it's from, e.g. Dad
-#   Note:     the small science note at the bottom. Delete the line to hide it.
+#   Note:     the note at the bottom. It can run over several lines; a blank line ends it.
+#             Delete it to hide the note.
 #   Answer:   hidden under a Tap to reveal button below the note
 #
 # Anything else you type under a day is your message. Blank lines are kept.

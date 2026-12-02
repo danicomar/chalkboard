@@ -113,7 +113,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .door-tile .sym { font-family: var(--display); font-weight: 700; font-size: 2.2rem; line-height: 1; text-align: center; }
 .door-top h2 { margin: 0; font-family: var(--display); font-size: 1.9rem; line-height: 1.05; text-wrap: balance; }
 .door-top .when { font-family: var(--mono); font-size: 0.75rem; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
-.fact p { margin: 0; }
+.fact p { margin: 0; white-space: pre-wrap; }
 #d-answer { margin-top: 10px; }
 #d-answer button { font: 500 0.8rem var(--mono); color: var(--chalk); background: transparent; border: 2px dashed var(--chalk-dim); border-radius: 3px; padding: 6px 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
 #d-answer button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
@@ -275,19 +275,21 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
-      if (m) { cur = out.days[m[1]] = { media: [], lines: [] }; return; }
+      if (m) { cur = out.days[m[1]] = { media: [], lines: [] }; inNote = false; return; }
       var k = line.match(keys);
       if (k) {
         var key = k[1].toLowerCase(), val = k[2].trim();
+        inNote = key === "note";
         if (!cur) { if (key === "title" || key === "intro") out[key] = val; return; }
         if (key === "photo" || key === "video" || key === "audio") { if (val) cur.media.push({ type: key === "photo" ? "image" : key, src: val }); }
         else cur[key] = val;
         return;
       }
+      if (cur && inNote) { if (line.trim()) { cur.note = cur.note ? cur.note + "\n" + line.trim() : line.trim(); return; } inNote = false; }
       if (cur) cur.lines.push(line);
     });
     Object.keys(out.days).forEach(function (n) {
