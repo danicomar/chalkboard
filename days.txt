@@ -10,6 +10,7 @@
 #   Audio:    the name of a voice note in the media folder, e.g. hello.m4a
 #   Link:     a web address starting with https://
 #   Button:   the words on the link button, e.g. Listen on Spotify
+#             For several buttons, repeat Link and Button in pairs.
 #   From:     who it's from, e.g. Dad
 #   Note:     the note at the bottom. It can run over several lines; a blank line ends it.
 #             Delete it to hide the note.
@@ -71,7 +72,13 @@ Note: Have you been to Griftpark yet? It looks like any other park, but it sits 
 Tiny bacteria living down there eat the pollution, and scientists are adding nitrate to help them do it better. Nitrogen cleaning up a city park while people walk their dogs and riding bikes on top. Only in the Netherlands.
 
 === Day 8 ===
-Note: Cold water holds more of it than warm water. Good news for the fish in your Sunday river.
+Photo: day08.jpg
+Link: https://open.spotify.com/artist/1P6U1dCeHxPui5pIrGmndZ?si=cDyv3ALURyy4_bx6worolA
+Button: Listen to Air
+Link: https://open.spotify.com/playlist/0emo1ut22xHHhouUvRmac9?si=LsGLe8W6TxK2lTiN7R5QPQ
+Button: Your exam day playlist
+Note: Air used to be (still is) one of our favourite bands back when we were in Vietnam. Not sure if you know them.
+There's also a short playlist for you to use on one of those exam days.
 
 === Day 9 ===
 Note: The most reactive element there is. Every bond it makes, it means.

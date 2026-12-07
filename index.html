@@ -137,7 +137,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .gbar button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 .gcount { font-family: var(--mono); font-size: 0.8rem; color: var(--chalk-dim); letter-spacing: 0.05em; }
 
-.gift a.btn { justify-self: start; }
+.gift .links { display: flex; flex-wrap: wrap; gap: 10px; }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
 .btn {
@@ -279,13 +279,15 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
-      if (m) { cur = out.days[m[1]] = { media: [], lines: [] }; inNote = false; return; }
+      if (m) { cur = out.days[m[1]] = { media: [], lines: [], links: [] }; inNote = false; return; }
       var k = line.match(keys);
       if (k) {
         var key = k[1].toLowerCase(), val = k[2].trim();
         inNote = key === "note";
         if (!cur) { if (key === "title" || key === "intro") out[key] = val; return; }
         if (key === "photo" || key === "video" || key === "audio") { if (val) cur.media.push({ type: key === "photo" ? "image" : key, src: val }); }
+        else if (key === "link") { if (val) cur.links.push({ url: val, label: "" }); }
+        else if (key === "button") { if (cur.links.length) cur.links[cur.links.length - 1].label = val; }
         else cur[key] = val;
         return;
       }
@@ -297,7 +299,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.link || d.media.length);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length);
     });
     return out;
   }
@@ -367,9 +369,14 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         node.src = src; g.appendChild(node);
       });
       if (d.message) { var t = document.createElement("p"); t.textContent = d.message; g.appendChild(t); }
-      if (d.link && safeUrl(d.link)) {
-        var a = document.createElement("a"); a.className = "btn"; a.href = d.link; a.target = "_blank"; a.rel = "noopener";
-        a.textContent = d.button || "Open"; g.appendChild(a);
+      var links = d.links.filter(function (l) { return safeUrl(l.url); });
+      if (links.length) {
+        var row = document.createElement("div"); row.className = "links";
+        links.forEach(function (l) {
+          var a = document.createElement("a"); a.className = "btn"; a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = l.label || "Open"; row.appendChild(a);
+        });
+        g.appendChild(row);
       }
       if (d.from) { var f = document.createElement("div"); f.className = "from"; f.textContent = "From " + d.from; g.appendChild(f); }
       if (!PREVIEW) markSeen(n);
