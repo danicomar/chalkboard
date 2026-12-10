@@ -15,6 +15,7 @@
 #   Note:     the note at the bottom. It can run over several lines; a blank line ends it.
 #             Delete it to hide the note.
 #   Answer:   hidden under a Tap to reveal button below the note
+#   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
 # A day with nothing but a Note tells her the gift is still being put together.
@@ -90,7 +91,11 @@ Note: How much neon is in this sign?
 Answer: None, those are light bulbs. But you three are glowing.
 
 === Day 11 ===
-Note: Keeps your nerves firing. Also why the soy sauce at work tastes so good.
+Heading: Salty or saltier?
+Quiz: North Sea = 3.5 | Dead Sea = 34 | The Dead Sea, about ten times saltier. That's why people float like corks in it.
+Quiz: Soy sauce = 16 | Sea water = 3.5 | Soy sauce, by a mile. Roughly four times saltier than the sea.
+Quiz: Sweat = 0.4 | Tears = 0.9 | Tears. Sweat is usually the less salty of the two.
+Note: Sodium is half of every grain of salt. The other half is chlorine, element 17.
 
 === Day 12 ===
 Note: The chalk acrobats put on their hands is magnesium carbonate.

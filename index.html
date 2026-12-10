@@ -24,6 +24,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { min-height: 100%; }
 body { min-height: 100vh; }
 body {
@@ -138,6 +139,30 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .gcount { font-family: var(--mono); font-size: 0.8rem; color: var(--chalk-dim); letter-spacing: 0.05em; }
 
 .gift .links { display: flex; flex-wrap: wrap; gap: 10px; }
+.quiz { display: grid; gap: 14px; }
+.qround { border: 2px dashed var(--chalk-faint); border-radius: 4px; padding: 14px; display: grid; gap: 12px; }
+.qlabel { font-family: var(--mono); font-size: 0.72rem; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qopts button { font: 700 1.15rem/1.15 var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 14px 8px; cursor: pointer; min-height: 64px; }
+.qopts button:hover:not(:disabled) { border-color: var(--chalk); transform: rotate(-1deg); }
+.qopts button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.qopts button:disabled { cursor: default; opacity: 0.55; }
+.qopts button.win { opacity: 1; border-color: var(--sky); }
+.qopts button.wrong { opacity: 1; border-color: var(--red); text-decoration: line-through; text-decoration-color: var(--red); }
+.qverdict { font-family: var(--display); font-size: 1.3rem; }
+.qverdict.ok { color: var(--sky); }
+.qverdict.no { color: var(--red); }
+.qbars { display: grid; gap: 8px; }
+.qbar { display: grid; grid-template-columns: minmax(0, 6.5em) 1fr auto; align-items: center; gap: 10px; font-size: 0.85rem; }
+.qname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--chalk-dim); }
+.qtrack { height: 12px; border-radius: 2px; background: rgba(236,235,228,0.06); overflow: hidden; }
+.qfill { display: block; height: 100%; width: 0; background: var(--chalk-dim); transition: width .7s ease; }
+.qfill.top { background: var(--chalk); }
+.qval { font-family: var(--mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--chalk); }
+.gift p.qfact { margin: 0; font-size: 0.92rem; color: var(--chalk-dim); white-space: normal; }
+.gift p.qscore { font-family: var(--display); font-size: 1.5rem; color: var(--chalk); white-space: normal; }
+.gift p.qunit { font-family: var(--mono); font-size: 0.7rem; color: var(--chalk-faint); white-space: normal; }
+@media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
 .btn {
@@ -275,17 +300,22 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|quiz)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
-      if (m) { cur = out.days[m[1]] = { media: [], lines: [], links: [] }; inNote = false; return; }
+      if (m) { cur = out.days[m[1]] = { media: [], lines: [], links: [], quiz: [] }; inNote = false; return; }
       var k = line.match(keys);
       if (k) {
         var key = k[1].toLowerCase(), val = k[2].trim();
         inNote = key === "note";
         if (!cur) { if (key === "title" || key === "intro") out[key] = val; return; }
         if (key === "photo" || key === "video" || key === "audio") { if (val) cur.media.push({ type: key === "photo" ? "image" : key, src: val }); }
+        else if (key === "quiz") {
+          var parts = val.split("|").map(function (x) { return x.trim(); });
+          var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
+          if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
         else if (key === "link") { if (val) cur.links.push({ url: val, label: "" }); }
         else if (key === "button") { if (cur.links.length) cur.links[cur.links.length - 1].label = val; }
         else cur[key] = val;
@@ -299,13 +329,59 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length);
     });
     return out;
   }
   function mediaUrl(name) {
     if (/^https:\/\//.test(name)) return name;
     return /^[\w.\- ]+$/.test(name) ? "media/" + encodeURIComponent(name) : null;
+  }
+
+  function buildQuiz(rounds) {
+    var wrap = document.createElement("div"); wrap.className = "quiz";
+    var score = 0, done = 0;
+    var total = document.createElement("p"); total.className = "qscore"; total.hidden = true;
+    rounds.forEach(function (r, i) {
+      var card = document.createElement("div"); card.className = "qround";
+      var lab = document.createElement("div"); lab.className = "qlabel"; lab.textContent = "Round " + (i + 1) + " of " + rounds.length + " \u00b7 Which is saltier?";
+      var row = document.createElement("div"); row.className = "qopts";
+      var max = Math.max(r.a.value, r.b.value);
+      var bars = document.createElement("div"); bars.className = "qbars"; bars.hidden = true;
+      var fact = document.createElement("p"); fact.className = "qfact"; fact.hidden = true; fact.textContent = r.fact;
+      var btns = [r.a, r.b].map(function (o) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = o.name;
+        b.addEventListener("click", function () {
+          if (card.dataset.done) return; card.dataset.done = "1";
+          var right = o.value === max;
+          if (right) score++; done++; unit.hidden = false;
+          btns.forEach(function (x, k) { x.disabled = true; var opt = k === 0 ? r.a : r.b; if (opt.value === max) x.classList.add("win"); });
+          b.classList.add(right ? "right" : "wrong");
+          var verdict = document.createElement("div"); verdict.className = "qverdict " + (right ? "ok" : "no"); verdict.textContent = right ? "Correct" : "Not quite";
+          card.insertBefore(verdict, bars);
+          bars.hidden = false; fact.hidden = !r.fact;
+          requestAnimationFrame(function () { requestAnimationFrame(function () {
+            Array.prototype.forEach.call(bars.querySelectorAll(".qfill"), function (f) { f.style.width = f.dataset.w; });
+          }); });
+          if (done === rounds.length) { total.hidden = false; total.textContent = "You got " + score + " of " + rounds.length + "."; }
+        });
+        row.appendChild(b); return b;
+      });
+      [r.a, r.b].forEach(function (o) {
+        var line = document.createElement("div"); line.className = "qbar";
+        var nm = document.createElement("span"); nm.className = "qname"; nm.textContent = o.name;
+        var track = document.createElement("span"); track.className = "qtrack";
+        var fill = document.createElement("span"); fill.className = "qfill" + (o.value === max ? " top" : ""); fill.dataset.w = Math.max(2, o.value / max * 100) + "%";
+        track.appendChild(fill);
+        var val = document.createElement("span"); val.className = "qval"; val.textContent = "~" + o.value + "%";
+        line.appendChild(nm); line.appendChild(track); line.appendChild(val); bars.appendChild(line);
+      });
+      card.appendChild(lab); card.appendChild(row); card.appendChild(bars); card.appendChild(fact);
+      wrap.appendChild(card);
+    });
+    var unit = document.createElement("p"); unit.className = "qunit"; unit.textContent = "Bars show roughly how much of each is salt."; unit.hidden = true;
+    wrap.appendChild(total); wrap.appendChild(unit);
+    return wrap;
   }
 
   function buildGallery(photos) {
@@ -359,6 +435,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (d.heading) { var h = document.createElement("h3"); h.textContent = d.heading; g.appendChild(h); }
       var photos = d.media.filter(function (m) { return m.type === "image" && mediaUrl(m.src); });
       if (photos.length > 1) g.appendChild(buildGallery(photos));
+      if (d.quiz.length) g.appendChild(buildQuiz(d.quiz));
       d.media.forEach(function (m) {
         if (photos.length > 1 && m.type === "image") return;
         var src = mediaUrl(m.src); if (!src) return;
