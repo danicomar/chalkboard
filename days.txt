@@ -85,7 +85,9 @@ Photo: day09.jpg
 Note: Fluorine 1, cavities 0. This photo still cracks us up every time.
 
 === Day 10 ===
-Note: Real neon glows red-orange. Most "neon" signs in other colours are a different gas.
+Photo: day10.jpg
+Note: How much neon is in this sign?
+Answer: None, those are light bulbs. But you three are glowing.
 
 === Day 11 ===
 Note: Keeps your nerves firing. Also why the soy sauce at work tastes so good.
