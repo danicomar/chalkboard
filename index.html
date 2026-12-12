@@ -163,6 +163,22 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .gift p.qfact { margin: 0; font-size: 0.92rem; color: var(--chalk-dim); white-space: normal; }
 .gift p.qscore { font-family: var(--display); font-size: 1.5rem; color: var(--chalk); white-space: normal; }
 .gift p.qunit { font-family: var(--mono); font-size: 0.7rem; color: var(--chalk-faint); white-space: normal; }
+.swipe { display: grid; gap: 12px; }
+.sstage { position: relative; height: min(58vh, 420px); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.scard { position: absolute; inset: 0; border: 2px solid var(--chalk-faint); border-radius: 6px; background: #000; overflow: hidden; cursor: grab; transition: transform .35s ease, opacity .35s ease; }
+.scard.drag { transition: none; cursor: grabbing; }
+.scard img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; border: 0; border-radius: 0; }
+.scard .stag { position: absolute; top: 14px; padding: 4px 10px; font: 700 1.2rem var(--display); border: 3px solid; border-radius: 4px; opacity: 0; background: rgba(0,0,0,0.45); }
+.scard .stag.yes { left: 14px; color: var(--sky); transform: rotate(-10deg); }
+.scard .stag.no { right: 14px; color: var(--red); transform: rotate(10deg); }
+.scount { font-family: var(--mono); font-size: 0.72rem; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; }
+.sbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sbtns button { font: 700 1.05rem/1.15 var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 12px 8px; cursor: pointer; }
+.sbtns button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.sbtns button:disabled { opacity: 0.4; cursor: default; }
+.gift p.sres { margin: 0; font-size: 0.92rem; color: var(--chalk-dim); white-space: normal; min-height: 2.6em; }
+.gift p.sres b { font-family: var(--display); font-size: 1.15rem; font-weight: 700; color: var(--chalk); }
+@media (prefers-reduced-motion: reduce) { .scard { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
@@ -308,11 +324,11 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
-      if (m) { cur = out.days[m[1]] = { media: [], lines: [], links: [], quiz: [] }; inNote = false; return; }
+      if (m) { cur = out.days[m[1]] = { media: [], lines: [], links: [], quiz: [], swipe: [] }; inNote = false; return; }
       var k = line.match(keys);
       if (k) {
         var key = k[1].toLowerCase(), val = k[2].trim();
@@ -323,6 +339,10 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
           var parts = val.split("|").map(function (x) { return x.trim(); });
           var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
           if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
+        else if (key === "swipe") {
+          var sp = val.split("|").map(function (x) { return x.trim(); });
+          if (sp[0]) cur.swipe.push({ src: sp[0], alu: /^(y|yes|aluminium|aluminum|right)$/i.test(sp[1] || ""), fact: sp[2] || "" });
         }
         else if (key === "link") { if (val) cur.links.push({ url: val, label: "" }); }
         else if (key === "button") { if (cur.links.length) cur.links[cur.links.length - 1].label = val; }
@@ -337,13 +357,71 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length);
     });
     return out;
   }
   function mediaUrl(name) {
     if (/^https:\/\//.test(name)) return name;
     return /^[\w.\- ]+$/.test(name) ? "media/" + encodeURIComponent(name) : null;
+  }
+
+  function buildSwipe(cards) {
+    var wrap = document.createElement("div"); wrap.className = "swipe";
+    var count = document.createElement("div"); count.className = "scount";
+    var stage = document.createElement("div"); stage.className = "sstage";
+    var btns = document.createElement("div"); btns.className = "sbtns";
+    var res = document.createElement("p"); res.className = "sres"; res.setAttribute("aria-live", "polite");
+    var i = 0, score = 0, busy = false;
+    var no = document.createElement("button"); no.type = "button"; no.textContent = "← Not aluminium";
+    var yes = document.createElement("button"); yes.type = "button"; yes.textContent = "Aluminium →";
+    btns.appendChild(no); btns.appendChild(yes);
+    function show() {
+      stage.textContent = "";
+      if (i >= cards.length) {
+        no.disabled = yes.disabled = true;
+        count.innerHTML = "<span>Done</span><span>" + score + " / " + cards.length + "</span>";
+        var end = document.createElement("p"); end.className = "qscore"; end.textContent = "You got " + score + " of " + cards.length + ".";
+        stage.style.height = "auto"; stage.appendChild(end);
+        return;
+      }
+      count.innerHTML = "<span>Bike " + (i + 1) + " of " + cards.length + "</span><span>Score " + score + "</span>";
+      var c = document.createElement("div"); c.className = "scard";
+      var img = document.createElement("img"); img.alt = "A bike"; img.src = mediaUrl(cards[i].src);
+      var ty = document.createElement("span"); ty.className = "stag yes"; ty.textContent = "Aluminium";
+      var tn = document.createElement("span"); tn.className = "stag no"; tn.textContent = "Not";
+      c.appendChild(img); c.appendChild(ty); c.appendChild(tn); stage.appendChild(c);
+      if (cards[i + 1]) { var pre = new Image(); pre.src = mediaUrl(cards[i + 1].src); }
+      var x0 = null, dx = 0;
+      c.addEventListener("pointerdown", function (e) { if (busy) return; x0 = e.clientX; dx = 0; c.classList.add("drag"); c.setPointerCapture(e.pointerId); });
+      c.addEventListener("pointermove", function (e) {
+        if (x0 === null) return; dx = e.clientX - x0;
+        c.style.transform = "translateX(" + dx + "px) rotate(" + dx / 20 + "deg)";
+        ty.style.opacity = Math.max(0, Math.min(1, dx / 90)); tn.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+      });
+      function up() {
+        if (x0 === null) return; x0 = null; c.classList.remove("drag");
+        if (Math.abs(dx) > 80) decide(dx > 0, c);
+        else { c.style.transform = ""; ty.style.opacity = tn.style.opacity = 0; }
+      }
+      c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    }
+    function decide(saidYes, c) {
+      if (busy || i >= cards.length) return; busy = true;
+      c = c || stage.querySelector(".scard");
+      var card = cards[i], right = saidYes === card.alu;
+      if (right) score++;
+      c.querySelector(saidYes ? ".stag.yes" : ".stag.no").style.opacity = 1;
+      c.style.transform = "translateX(" + (saidYes ? 140 : -140) + "%) rotate(" + (saidYes ? 18 : -18) + "deg)"; c.style.opacity = 0;
+      res.innerHTML = ""; var b = document.createElement("b"); b.textContent = right ? "Correct. " : "Not quite. ";
+      res.appendChild(b); res.appendChild(document.createTextNode(card.fact || (card.alu ? "Aluminium." : "Not aluminium.")));
+      setTimeout(function () { i++; busy = false; show(); }, 380);
+    }
+    no.addEventListener("click", function () { decide(false); });
+    yes.addEventListener("click", function () { decide(true); });
+    wrap.appendChild(count); wrap.appendChild(stage); wrap.appendChild(btns); wrap.appendChild(res);
+    show();
+    return wrap;
   }
 
   function buildQuiz(rounds) {
@@ -451,6 +529,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       var photos = d.media.filter(function (m) { return m.type === "image" && mediaUrl(m.src); });
       if (photos.length > 1) g.appendChild(buildGallery(photos));
       if (d.quiz.length) g.appendChild(buildQuiz(d.quiz));
+      if (d.swipe.length) g.appendChild(buildSwipe(d.swipe));
       d.media.forEach(function (m) {
         if (photos.length > 1 && m.type === "image") return;
         var src = mediaUrl(m.src); if (!src) return;

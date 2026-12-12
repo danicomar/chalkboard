@@ -16,6 +16,7 @@
 #             Delete it to hide the note.
 #   Answer:   hidden under a Tap to reveal button below the note
 #   Reveal:   optional label for that button. Answer can also be a photo file
+#   Swipe:    a swipe game card: photo | yes or no | fact. Right = yes, left = no
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -106,6 +107,18 @@ Answer: day12-2.jpg
 Reveal: Definitely without magnesium
 
 === Day 13 ===
+Heading: Aluminium or not?
+Swipe: day13-01.jpg | no | Plastic on a steel frame. More toy than bike.
+Swipe: day13-02.jpg | no | Chrome-plated steel. Shiny doesn't mean aluminium.
+Swipe: day13-03.jpg | yes | The Trek. Fat tubes, smooth welds, alloy frame.
+Swipe: day13-04.jpg | no | Mostly plastic, with a steel frame underneath.
+Swipe: day13-05.jpg | no | A classic step-through. Heavy steel, built to last.
+Swipe: day13-06.jpg | yes | A hybrid with fat tubes. Almost certainly aluminium.
+Swipe: day13-07.jpg | no | Cheap kids' bikes are nearly always steel.
+Swipe: day13-08.jpg | no | An old cruiser. Steel, with wings.
+Swipe: day13-09.jpg | yes | The Trek again. Still aluminium.
+Swipe: day13-10.jpg | no | A budget mountain bike. Most likely steel.
+Swipe: day13-11.jpg | no | Old steel bikes with a fresh coat of green.
 Note: Once a luxury metal for royal cutlery. Now in bike rims all over Utrecht.
 
 === Day 14 ===
