@@ -119,6 +119,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 #d-answer { margin-top: 10px; }
 #d-answer button { font: 500 0.8rem var(--mono); color: var(--chalk); background: transparent; border: 2px dashed var(--chalk-dim); border-radius: 3px; padding: 6px 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
 #d-answer button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+#d-answer img { width: 100%; border-radius: 4px; border: 2px solid var(--chalk-faint); display: block; }
 #d-answer p { font-family: var(--display); font-size: 1.4rem; color: var(--chalk); }
 .fact { margin: 0; font-size: 0.92rem; color: var(--sky); border-left: 2px dashed var(--chalk-faint); padding-left: 12px; }
 .fact span { font-family: var(--mono); font-size: 0.7rem; display: block; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
@@ -308,7 +309,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|quiz)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -428,8 +429,15 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     var ans = document.getElementById("d-answer");
     ans.textContent = "";
     if (d && d.answer) {
-      var rb = document.createElement("button"); rb.type = "button"; rb.textContent = "Tap to reveal";
-      rb.addEventListener("click", function () { var ap = document.createElement("p"); ap.textContent = d.answer; ans.textContent = ""; ans.appendChild(ap); });
+      var rb = document.createElement("button"); rb.type = "button"; rb.textContent = d.reveal || "Tap to reveal";
+      rb.addEventListener("click", function () {
+        var ap, src = /\.(jpe?g|png|webp|gif)$/i.test(d.answer) && mediaUrl(d.answer);
+        if (src) { ap = document.createElement("img"); ap.src = src; ap.alt = ""; }
+        else { ap = document.createElement("p"); ap.textContent = d.answer; }
+        ans.textContent = "";
+        if (src && d.reveal) { var cap = document.createElement("p"); cap.textContent = d.reveal; ans.appendChild(cap); }
+        ans.appendChild(ap);
+      });
       ans.appendChild(rb);
     }
     factBox.hidden = !(d && (d.note || d.answer));

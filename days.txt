@@ -15,6 +15,7 @@
 #   Note:     the note at the bottom. It can run over several lines; a blank line ends it.
 #             Delete it to hide the note.
 #   Answer:   hidden under a Tap to reveal button below the note
+#   Reveal:   optional label for that button. Answer can also be a photo file
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -98,7 +99,11 @@ Quiz: Sweat = 0.4 | Tears = 0.9 | Tears. Sweat is usually the less salty of the 
 Note: Sodium is what makes every nerve in your body fire. Big presentation today, so let those nerves work for you. 💪
 
 === Day 12 ===
-Note: The chalk acrobats put on their hands is magnesium carbonate.
+Heading: Probably with magnesium
+Photo: day12-1.jpg
+Note: Magnesium chalk soaks up the sweat, so your grip holds.
+Answer: day12-2.jpg
+Reveal: Without magnesium
 
 === Day 13 ===
 Note: Once a luxury metal for royal cutlery. Now in bike rims all over Utrecht.
