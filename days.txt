@@ -103,7 +103,7 @@ Heading: Probably with magnesium
 Photo: day12-1.jpg
 Note: Magnesium chalk soaks up the sweat, so your grip holds.
 Answer: day12-2.jpg
-Reveal: Without magnesium
+Reveal: Definitely without magnesium
 
 === Day 13 ===
 Note: Once a luxury metal for royal cutlery. Now in bike rims all over Utrecht.
