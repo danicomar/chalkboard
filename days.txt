@@ -17,6 +17,7 @@
 #   Answer:   hidden under a Tap to reveal button below the note
 #   Reveal:   optional label for that button. Answer can also be a photo file
 #   Swipe:    a swipe game card: photo | yes or no | fact. Right = yes, left = no
+#   Guess:    a slider round: question = number | fact | carbon or silicon (who wins)
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -122,7 +123,11 @@ Swipe: day13-11.jpg | no | Old steel bikes with a fresh coat of green.
 Note: A bike mechanic should ace this. No pressure.
 
 === Day 14 ===
-Note: Every chip in every app you use runs on it.
+Heading: Carbon vs silicon
+Guess: How many transistors fit on a top phone chip? = 19000000000 | Your brain has about 86 billion neurons. Carbon wins. | carbon
+Guess: How many times a second does a phone chip tick? = 3000000000 | Your fastest neurons fire about a thousand times a second. Silicon wins. | silicon
+Guess: How many watts does the world's fastest supercomputer use? = 30000000 | Your brain runs on about 20 watts, less than a light bulb. Carbon wins. | carbon
+Note: Silicon sits right below carbon on your poster. Same group, very different jobs.
 
 === Day 15 ===
 Photo: day15.jpg
