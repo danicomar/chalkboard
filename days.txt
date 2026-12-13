@@ -131,7 +131,7 @@ Trump: Parts | Who has more parts? | 86 billion neurons | 19 billion transistors
 Trump: Speed | Who's faster? | Fires up to 1,000 times a second | Ticks 3 billion times a second | chip | The chip, by about three million times.
 Trump: Power | Who uses less power? | 20 watts | About 5 watts | chip | The chip uses less. It still can't ride a bike.
 Trump: Time in the making | Who took longer to make? | 500 million years of evolution | About 65 years of engineering | brain | Your brain, and it's not close.
-Note: Silicon sits right below carbon on your poster. Same group, very different jobs.
+Note: Silicon sits right below carbon. Same group, very different jobs.
 
 === Day 15 ===
 Photo: day15.jpg
