@@ -18,6 +18,8 @@
 #   Reveal:   optional label for that button. Answer can also be a photo file
 #   Swipe:    a swipe game card: photo | yes or no | fact. Right = yes, left = no
 #   Guess:    a slider round: question = number | fact | carbon or silicon (who wins)
+#   Cards:    names of the two cards in a Top Trumps game: Left | Right
+#   Trump:    one stat row: Stat | question | left value | right value | winner (left or right) | fact
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -124,9 +126,11 @@ Note: A bike mechanic should ace this. No pressure.
 
 === Day 14 ===
 Heading: Carbon vs silicon
-Guess: How many transistors fit on a top phone chip? = 19000000000 | Your brain has about 86 billion neurons. Carbon wins. | carbon
-Guess: How many times a second does a phone chip tick? = 3000000000 | Your fastest neurons fire about a thousand times a second. Silicon wins. | silicon
-Guess: How many watts does the world's fastest supercomputer use? = 30000000 | Your brain runs on about 20 watts, less than a light bulb. Carbon wins. | carbon
+Cards: Your brain | A phone chip
+Trump: Parts | Who has more parts? | 86 billion neurons | 19 billion transistors | brain | Your brain, by more than four to one.
+Trump: Speed | Who's faster? | Fires up to 1,000 times a second | Ticks 3 billion times a second | chip | The chip, by about three million times.
+Trump: Power | Who uses less power? | 20 watts | About 5 watts | chip | The chip uses less. It still can't ride a bike.
+Trump: Time in the making | Who took longer to make? | 500 million years of evolution | About 65 years of engineering | brain | Your brain, and it's not close.
 Note: Silicon sits right below carbon on your poster. Same group, very different jobs.
 
 === Day 15 ===

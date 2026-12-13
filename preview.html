@@ -186,6 +186,18 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .gguess .btn2 { justify-self: start; font: 700 1rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 10px 16px; cursor: pointer; }
 .gguess .btn2:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 .gtally { font-family: var(--mono); font-size: 0.72rem; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.trumps { display: grid; gap: 12px; }
+.tcards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tcard { border: 2px solid var(--chalk-dim); border-radius: 8px; padding: 10px; display: grid; gap: 8px; align-content: start; background: rgba(236,235,228,0.03); }
+.tcard h4 { margin: 0; font: 700 1.05rem var(--display); color: var(--chalk); text-align: center; border-bottom: 2px dashed var(--chalk-faint); padding-bottom: 6px; }
+.trow { display: grid; gap: 1px; padding: 4px 6px; border-radius: 4px; border: 2px solid transparent; }
+.trow .tk { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--chalk-faint); }
+.trow .tv { font-size: 0.86rem; color: var(--chalk); line-height: 1.25; }
+.trow.cur { border-color: var(--chalk-dim); border-style: dashed; }
+.trow.win { border-color: var(--sky); }
+.trow.win .tv { color: var(--sky); }
+.trow .tv.hid { color: var(--chalk-faint); font-family: var(--display); font-size: 1.1rem; }
+.tprompt { font-family: var(--display); font-size: 1.2rem; color: var(--chalk); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
@@ -331,11 +343,11 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
-      if (m) { cur = out.days[m[1]] = { media: [], lines: [], links: [], quiz: [], swipe: [], guess: [] }; inNote = false; return; }
+      if (m) { cur = out.days[m[1]] = { media: [], lines: [], links: [], quiz: [], swipe: [], guess: [], trump: [] }; inNote = false; return; }
       var k = line.match(keys);
       if (k) {
         var key = k[1].toLowerCase(), val = k[2].trim();
@@ -346,6 +358,11 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
           var parts = val.split("|").map(function (x) { return x.trim(); });
           var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
           if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
+        else if (key === "cards") { cur.cards = val.split("|").map(function (x) { return x.trim(); }); }
+        else if (key === "trump") {
+          var tp = val.split("|").map(function (x) { return x.trim(); });
+          if (tp.length >= 5) cur.trump.push({ stat: tp[0], q: tp[1], vals: [tp[2], tp[3]], winner: /^(2|right|second|chip|silicon)/i.test(tp[4]) ? 1 : 0, fact: tp[5] || "" });
         }
         else if (key === "guess") {
           var gp = val.split("|").map(function (x) { return x.trim(); });
@@ -369,7 +386,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length);
     });
     return out;
   }
@@ -384,6 +401,58 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (n >= units[k][0]) { var v = n / units[k][0]; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " " + units[k][1]; }
     }
     return String(Math.round(n));
+  }
+
+  function buildTrumps(names, stats) {
+    var wrap = document.createElement("div"); wrap.className = "trumps";
+    var cards = document.createElement("div"); cards.className = "tcards";
+    var rows = [[], []];
+    [0, 1].forEach(function (side) {
+      var c = document.createElement("div"); c.className = "tcard";
+      var h = document.createElement("h4"); h.textContent = names[side]; c.appendChild(h);
+      stats.forEach(function (s) {
+        var r = document.createElement("div"); r.className = "trow";
+        var k = document.createElement("span"); k.className = "tk"; k.textContent = s.stat;
+        var v = document.createElement("span"); v.className = "tv";
+        if (side === 1) { v.textContent = "?"; v.classList.add("hid"); } else v.textContent = s.vals[0];
+        r.appendChild(k); r.appendChild(v); c.appendChild(r); rows[side].push(r);
+      });
+      cards.appendChild(c);
+    });
+    var prompt = document.createElement("div"); prompt.className = "tprompt";
+    var btns = document.createElement("div"); btns.className = "sbtns";
+    var bA = document.createElement("button"); bA.type = "button"; bA.textContent = names[0];
+    var bB = document.createElement("button"); bB.type = "button"; bB.textContent = names[1];
+    btns.appendChild(bA); btns.appendChild(bB);
+    var res = document.createElement("p"); res.className = "sres"; res.setAttribute("aria-live", "polite");
+    var i = 0, score = 0, tally = [0, 0];
+    function show() {
+      rows[0].concat(rows[1]).forEach(function (r) { r.classList.remove("cur"); });
+      if (i >= stats.length) {
+        prompt.textContent = names[0] + " " + tally[0] + ", " + names[1].toLowerCase() + " " + tally[1] + ".";
+        btns.hidden = true;
+        var end = document.createElement("p"); end.className = "qscore"; end.textContent = "You called " + score + " of " + stats.length + ".";
+        wrap.appendChild(end);
+        return;
+      }
+      rows[0][i].classList.add("cur"); rows[1][i].classList.add("cur");
+      prompt.textContent = stats[i].q;
+    }
+    function pick(side) {
+      if (i >= stats.length) return;
+      var s = stats[i], w = s.winner, right = side === w;
+      if (right) score++; tally[w]++;
+      var v = rows[1][i].querySelector(".tv"); v.textContent = s.vals[1]; v.classList.remove("hid");
+      rows[w][i].classList.add("win");
+      res.innerHTML = ""; var b = document.createElement("b"); b.textContent = right ? "Correct. " : "Not quite. ";
+      res.appendChild(b); res.appendChild(document.createTextNode(s.fact || (names[w] + " wins.")));
+      i++; show();
+    }
+    bA.addEventListener("click", function () { pick(0); });
+    bB.addEventListener("click", function () { pick(1); });
+    wrap.appendChild(cards); wrap.appendChild(prompt); wrap.appendChild(btns); wrap.appendChild(res);
+    show();
+    return wrap;
   }
 
   function buildGuess(rounds) {
@@ -592,6 +661,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (d.quiz.length) g.appendChild(buildQuiz(d.quiz));
       if (d.swipe.length) g.appendChild(buildSwipe(d.swipe));
       if (d.guess.length) g.appendChild(buildGuess(d.guess));
+      if (d.trump.length) g.appendChild(buildTrumps(d.cards || ["Carbon", "Silicon"], d.trump));
       d.media.forEach(function (m) {
         if (photos.length > 1 && m.type === "image") return;
         var src = mediaUrl(m.src); if (!src) return;
