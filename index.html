@@ -413,7 +413,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         var r = document.createElement("div"); r.className = "trow";
         var k = document.createElement("span"); k.className = "tk"; k.textContent = s.stat;
         var v = document.createElement("span"); v.className = "tv";
-        if (side === 1) { v.textContent = "?"; v.classList.add("hid"); } else v.textContent = s.vals[0];
+        v.textContent = "?"; v.classList.add("hid");
         r.appendChild(k); r.appendChild(v); c.appendChild(r); rows[side].push(r);
       });
       cards.appendChild(c);
@@ -441,7 +441,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (i >= stats.length) return;
       var s = stats[i], w = s.winner, right = side === w;
       if (right) score++; tally[w]++;
-      var v = rows[1][i].querySelector(".tv"); v.textContent = s.vals[1]; v.classList.remove("hid");
+      [0, 1].forEach(function (k) { var v = rows[k][i].querySelector(".tv"); v.textContent = s.vals[k]; v.classList.remove("hid"); });
       rows[w][i].classList.add("win");
       res.innerHTML = ""; var b = document.createElement("b"); b.textContent = right ? "Correct. " : "Not quite. ";
       res.appendChild(b); res.appendChild(document.createTextNode(s.fact || (names[w] + " wins.")));
