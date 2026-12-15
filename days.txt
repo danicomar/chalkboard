@@ -20,6 +20,7 @@
 #   Guess:    a slider round: question = number | fact | carbon or silicon (who wins)
 #   Cards:    names of the two cards in a Top Trumps game: Left | Right
 #   Trump:    one stat row: Stat | question | left value | right value | winner (left or right) | fact
+#   Find:     a spot-it photo: photo | across % | down % | text shown when found
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -139,6 +140,8 @@ Note: Every branch of this tree runs on DNA, and DNA’s backbone is phosphate.
 It’s arriving at your place later today (we hope), so clear the desk.
 
 === Day 16 ===
+Heading: Somewhere in this photo there's sulphur. Find it.
+Find: day16.jpg | 63.7 | 25.3 | Durian. That famous stink is sulphur. Bonus point: everyone's hair counts too, it's held together by sulphur bridges.
 Note: Smells of rotten eggs, yet holds your proteins in shape.
 
 === Day 17 ===

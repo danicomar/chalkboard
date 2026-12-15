@@ -198,6 +198,13 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .trow.win .tv { color: var(--sky); }
 .trow .tv.hid { color: var(--chalk-faint); font-family: var(--display); font-size: 1.1rem; }
 .tprompt { font-family: var(--display); font-size: 1.2rem; color: var(--chalk); text-align: center; }
+.find { display: grid; gap: 10px; }
+.fstage { position: relative; overflow: hidden; border: 2px solid var(--chalk-faint); border-radius: 4px; cursor: crosshair; background: #000; }
+.fstage img { display: block; width: 100%; border: 0; border-radius: 0; transition: transform 1.4s ease; pointer-events: none; }
+.fmark { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--red); border-radius: 50%; pointer-events: none; transition: opacity .6s; }
+.fmark.ok { border-color: var(--sky); }
+.gift p.fhint { margin: 0; font-size: 0.92rem; color: var(--chalk-dim); white-space: normal; }
+@media (prefers-reduced-motion: reduce) { .fstage img { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
@@ -343,7 +350,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -358,6 +365,10 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
           var parts = val.split("|").map(function (x) { return x.trim(); });
           var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
           if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
+        else if (key === "find") {
+          var fp = val.split("|").map(function (x) { return x.trim(); });
+          if (fp.length >= 3) cur.find = { src: fp[0], x: parseFloat(fp[1]), y: parseFloat(fp[2]), text: fp[3] || "" };
         }
         else if (key === "cards") { cur.cards = val.split("|").map(function (x) { return x.trim(); }); }
         else if (key === "trump") {
@@ -386,7 +397,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find);
     });
     return out;
   }
@@ -401,6 +412,42 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (n >= units[k][0]) { var v = n / units[k][0]; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " " + units[k][1]; }
     }
     return String(Math.round(n));
+  }
+
+  function buildFind(f) {
+    var wrap = document.createElement("div"); wrap.className = "find";
+    var hint = document.createElement("p"); hint.className = "fhint"; hint.setAttribute("aria-live", "polite");
+    hint.textContent = "Tap where you think it is. You get three tries.";
+    var stage = document.createElement("div"); stage.className = "fstage";
+    var img = document.createElement("img"); img.alt = "A family dinner"; img.src = mediaUrl(f.src);
+    stage.appendChild(img);
+    var res = document.createElement("p"); res.className = "sres"; res.hidden = true;
+    var tries = 0, over = false;
+    function mark(x, y, ok) {
+      var m = document.createElement("span"); m.className = "fmark" + (ok ? " ok" : "");
+      m.style.left = x + "%"; m.style.top = y + "%"; stage.appendChild(m);
+      if (!ok) setTimeout(function () { m.style.opacity = 0; }, 900);
+    }
+    function reveal(found) {
+      over = true; stage.style.cursor = "default";
+      Array.prototype.forEach.call(stage.querySelectorAll(".fmark"), function (m) { m.remove(); });
+      img.style.transformOrigin = f.x + "% " + f.y + "%"; img.style.transform = "scale(" + (f.zoom || 4) + ")";
+      hint.textContent = found ? "Found it." : "Here it is.";
+      res.hidden = false; res.textContent = f.text;
+    }
+    stage.addEventListener("click", function (e) {
+      if (over) return;
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+      var dx = x - f.x, dy = (y - f.y) * r.height / r.width;
+      tries++;
+      if (Math.sqrt(dx * dx + dy * dy) <= 8) { mark(x, y, true); setTimeout(function () { reveal(true); }, 400); return; }
+      mark(x, y, false);
+      if (tries >= 3) { hint.textContent = "Not there either."; setTimeout(function () { reveal(false); }, 900); }
+      else hint.textContent = "Not there. " + (3 - tries) + (3 - tries === 1 ? " try" : " tries") + " left.";
+    });
+    wrap.appendChild(hint); wrap.appendChild(stage); wrap.appendChild(res);
+    return wrap;
   }
 
   function buildTrumps(names, stats) {
@@ -661,6 +708,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (d.quiz.length) g.appendChild(buildQuiz(d.quiz));
       if (d.swipe.length) g.appendChild(buildSwipe(d.swipe));
       if (d.guess.length) g.appendChild(buildGuess(d.guess));
+      if (d.find && mediaUrl(d.find.src)) g.appendChild(buildFind(d.find));
       if (d.trump.length) g.appendChild(buildTrumps(d.cards || ["Carbon", "Silicon"], d.trump));
       d.media.forEach(function (m) {
         if (photos.length > 1 && m.type === "image") return;
