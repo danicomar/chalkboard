@@ -202,6 +202,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .fstage img { display: block; width: 100%; border: 0; border-radius: 0; transition: transform 1.4s ease; pointer-events: none; }
 .fmark { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--red); border-radius: 50%; pointer-events: none; transition: opacity .6s; }
 .fmark.ok { border-color: var(--sky); }
+.find .btn2 { font: 700 1rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 10px 16px; cursor: pointer; }
 .gift p.fhint { margin: 0; font-size: 0.92rem; color: var(--chalk-dim); white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .fstage img { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
@@ -416,11 +417,14 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
   function buildFind(f) {
     var wrap = document.createElement("div"); wrap.className = "find";
     var hint = document.createElement("p"); hint.className = "fhint"; hint.setAttribute("aria-live", "polite");
-    hint.textContent = "Tap where you think it is. You get three tries.";
+    hint.textContent = "Tap where you think it is.";
     var stage = document.createElement("div"); stage.className = "fstage";
     var img = document.createElement("img"); img.alt = "A family dinner"; img.src = mediaUrl(f.src);
     stage.appendChild(img);
     var res = document.createElement("p"); res.className = "sres"; res.hidden = true;
+    var giveUp = document.createElement("button"); giveUp.type = "button"; giveUp.className = "btn2"; giveUp.textContent = "I give up, show me"; giveUp.hidden = true;
+    giveUp.style.justifySelf = "start";
+    giveUp.addEventListener("click", function () { giveUp.hidden = true; reveal(false); });
     var tries = 0, over = false;
     function mark(x, y, ok) {
       var m = document.createElement("span"); m.className = "fmark" + (ok ? " ok" : "");
@@ -440,12 +444,12 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       var x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
       var dx = x - f.x, dy = (y - f.y) * r.height / r.width;
       tries++;
-      if (Math.sqrt(dx * dx + dy * dy) <= 8) { mark(x, y, true); setTimeout(function () { reveal(true); }, 400); return; }
+      if (Math.sqrt(dx * dx + dy * dy) <= 8) { giveUp.hidden = true; mark(x, y, true); setTimeout(function () { reveal(true); }, 400); return; }
       mark(x, y, false);
-      if (tries >= 3) { hint.textContent = "Not there either."; setTimeout(function () { reveal(false); }, 900); }
-      else hint.textContent = "Not there. " + (3 - tries) + (3 - tries === 1 ? " try" : " tries") + " left.";
+      hint.textContent = tries === 1 ? "Not there. Try again." : "Still not there. Keep looking.";
+      if (tries === 3) giveUp.hidden = false;
     });
-    wrap.appendChild(hint); wrap.appendChild(stage); wrap.appendChild(res);
+    wrap.appendChild(hint); wrap.appendChild(stage); wrap.appendChild(giveUp); wrap.appendChild(res);
     return wrap;
   }
 
