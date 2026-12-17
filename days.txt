@@ -21,6 +21,7 @@
 #   Cards:    names of the two cards in a Top Trumps game: Left | Right
 #   Trump:    one stat row: Stat | question | left value | right value | winner (left or right) | fact
 #   Find:     a spot-it photo: photo | across % | down % | text shown when found
+#   Slider:   drag between two ends: Left | Right | where the truth sits (0 to 100) | text after
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -145,7 +146,10 @@ Find: day16.jpg | 63.7 | 25.3 | Durian. That famous stink is sulphur.
 Note: Smells of rotten eggs, yet holds your proteins in shape.
 
 === Day 17 ===
-Note: Why the swimming pool smells like the swimming pool. Your river doesn't.
+Heading: That pool smell: chlorine or pee?
+Photo: day17.jpg
+Slider: Chlorine | Pee | 75 | Closer to pee than you'd hope. The smell is chlorine that has reacted with pee and sweat. A really clean pool barely smells at all.
+Note: Another reason to swim in the river.
 
 === Day 18 ===
 Note: Almost 1% of the air, and it reacts with nothing. Admirably calm.

@@ -206,6 +206,13 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .find .btn2 { font: 700 1rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 10px 16px; cursor: pointer; }
 .gift p.fhint { margin: 0; font-size: 0.92rem; color: var(--chalk-dim); white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .fstage img { transition: none; } }
+.tug { display: grid; gap: 10px; border: 2px dashed var(--chalk-faint); border-radius: 4px; padding: 14px; }
+.tug .tends { display: flex; justify-content: space-between; font: 700 1.1rem var(--display); color: var(--chalk); }
+.tug .ttrack { position: relative; height: 34px; }
+.tug input[type=range] { width: 100%; margin: 0; height: 34px; accent-color: var(--chalk); }
+.tug .ttruth { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--sky); border-radius: 2px; opacity: 0; transition: left 1.2s ease, opacity .3s; left: 50%; pointer-events: none; }
+.tug .btn2 { justify-self: start; font: 700 1rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 10px 16px; cursor: pointer; }
+.tug .btn2:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
@@ -351,7 +358,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -366,6 +373,10 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
           var parts = val.split("|").map(function (x) { return x.trim(); });
           var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
           if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
+        else if (key === "slider") {
+          var sp2 = val.split("|").map(function (x) { return x.trim(); });
+          if (sp2.length >= 3) cur.slider = { left: sp2[0], right: sp2[1], truth: Math.max(0, Math.min(100, parseFloat(sp2[2]) || 50)), text: sp2[3] || "" };
         }
         else if (key === "find") {
           var fp = val.split("|").map(function (x) { return x.trim(); });
@@ -398,7 +409,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider);
     });
     return out;
   }
@@ -413,6 +424,32 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (n >= units[k][0]) { var v = n / units[k][0]; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " " + units[k][1]; }
     }
     return String(Math.round(n));
+  }
+
+  function buildSlider(t) {
+    var wrap = document.createElement("div"); wrap.className = "tug";
+    var ends = document.createElement("div"); ends.className = "tends";
+    var a = document.createElement("span"); a.textContent = t.left; var b = document.createElement("span"); b.textContent = t.right;
+    ends.appendChild(a); ends.appendChild(b);
+    var track = document.createElement("div"); track.className = "ttrack";
+    var sl = document.createElement("input"); sl.type = "range"; sl.min = 0; sl.max = 100; sl.value = 50; sl.setAttribute("aria-label", t.left + " or " + t.right);
+    var truth = document.createElement("span"); truth.className = "ttruth";
+    track.appendChild(sl); track.appendChild(truth);
+    var go = document.createElement("button"); go.type = "button"; go.className = "btn2"; go.textContent = "Lock it in";
+    var res = document.createElement("p"); res.className = "sres"; res.hidden = true;
+    go.addEventListener("click", function () {
+      sl.disabled = true; go.hidden = true;
+      truth.style.opacity = 1;
+      requestAnimationFrame(function () { truth.style.left = t.truth + "%"; });
+      var off = Math.abs(+sl.value - t.truth);
+      setTimeout(function () {
+        res.hidden = false; res.innerHTML = "";
+        var v = document.createElement("b"); v.textContent = off <= 10 ? "Spot on. " : off <= 25 ? "Close. " : "Not quite. ";
+        res.appendChild(v); res.appendChild(document.createTextNode(t.text));
+      }, 1200);
+    });
+    wrap.appendChild(ends); wrap.appendChild(track); wrap.appendChild(go); wrap.appendChild(res);
+    return wrap;
   }
 
   function buildFind(f) {
@@ -723,6 +760,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         else { node = document.createElement("img"); node.alt = ""; node.loading = "lazy"; }
         node.src = src; g.appendChild(node);
       });
+      if (d.slider) g.appendChild(buildSlider(d.slider));
       if (d.message) { var t = document.createElement("p"); t.textContent = d.message; g.appendChild(t); }
       var links = d.links.filter(function (l) { return safeUrl(l.url); });
       if (links.length) {
