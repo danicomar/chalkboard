@@ -425,7 +425,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     return String(Math.round(n));
   }
 
-  function buildSlider(t) {
+  function buildSlider(t, onDone) {
     var wrap = document.createElement("div"); wrap.className = "tug";
     var ends = document.createElement("div"); ends.className = "tends";
     var a = document.createElement("span"); a.textContent = t.left; var b = document.createElement("span"); b.textContent = t.right;
@@ -445,6 +445,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         res.hidden = false; res.innerHTML = "";
         var v = document.createElement("b"); v.textContent = off <= 10 ? "Spot on. " : off <= 25 ? "Close. " : "Not quite. ";
         res.appendChild(v); res.appendChild(document.createTextNode(t.text));
+        if (onDone) onDone();
       }, 1200);
     });
     wrap.appendChild(ends); wrap.appendChild(track); wrap.appendChild(go); wrap.appendChild(res);
@@ -759,7 +760,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         else { node = document.createElement("img"); node.alt = ""; node.loading = "lazy"; }
         node.src = src; g.appendChild(node);
       });
-      if (d.slider) g.appendChild(buildSlider(d.slider));
+      if (d.slider) { var noteWasHidden = factBox.hidden; factBox.hidden = true; g.appendChild(buildSlider(d.slider, function () { factBox.hidden = noteWasHidden; })); }
       if (d.message) { var t = document.createElement("p"); t.textContent = d.message; g.appendChild(t); }
       var links = d.links.filter(function (l) { return safeUrl(l.url); });
       if (links.length) {
