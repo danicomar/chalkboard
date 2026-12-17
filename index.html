@@ -212,6 +212,12 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .tug .ttruth { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--sky); border-radius: 2px; opacity: 0; transition: left 1.2s ease, opacity .3s; left: 50%; pointer-events: none; }
 .tug .btn2 { justify-self: start; font: 700 1rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 10px 16px; cursor: pointer; }
 .tug .btn2:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.lazy { display: grid; gap: 10px; justify-items: center; text-align: center; border: 2px dashed var(--chalk-faint); border-radius: 4px; padding: 18px 14px; }
+.lazy .lclock { font: 700 3rem/1 var(--display); color: var(--chalk); font-variant-numeric: tabular-nums; }
+.lazy .lmsg { font-size: 0.95rem; color: var(--chalk-dim); min-height: 1.4em; }
+.lazy .lbest { font-family: var(--mono); font-size: 0.72rem; color: var(--chalk-faint); text-transform: uppercase; letter-spacing: 0.05em; }
+.lazy .btn2 { font: 700 1.05rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 12px 18px; cursor: pointer; }
+.lazy .btn2:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
@@ -357,7 +363,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider|lazy)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -372,6 +378,10 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
           var parts = val.split("|").map(function (x) { return x.trim(); });
           var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
           if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
+        else if (key === "lazy") {
+          var lm = val.match(/^(\d+)\s*=\s*(.+)$/);
+          if (lm) (cur.lazy = cur.lazy || []).push({ at: +lm[1], text: lm[2].trim() });
         }
         else if (key === "slider") {
           var sp2 = val.split("|").map(function (x) { return x.trim(); });
@@ -408,7 +418,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider || d.lazy);
     });
     return out;
   }
@@ -423,6 +433,45 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (n >= units[k][0]) { var v = n / units[k][0]; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " " + units[k][1]; }
     }
     return String(Math.round(n));
+  }
+
+  function buildLazy(steps) {
+    var wrap = document.createElement("div"); wrap.className = "lazy";
+    var clock = document.createElement("div"); clock.className = "lclock"; clock.textContent = "0:00";
+    var msg = document.createElement("div"); msg.className = "lmsg"; msg.setAttribute("aria-live", "polite");
+    msg.textContent = "Tap start, then don't touch anything.";
+    var best = document.createElement("div"); best.className = "lbest";
+    var go = document.createElement("button"); go.type = "button"; go.className = "btn2"; go.textContent = "Start doing nothing";
+    var bestS = 0; try { bestS = +localStorage.getItem("lazyBest") || 0; } catch (e) {}
+    function fmt(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+    function showBest() { best.textContent = bestS ? "Best: " + fmt(bestS) : ""; }
+    showBest();
+    var t0 = 0, tick = null, armed = false;
+    function stop(moved) {
+      if (!tick) return;
+      clearInterval(tick); tick = null; armed = false;
+      ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { document.removeEventListener(ev, onMove, true); });
+      var s = Math.floor((Date.now() - t0) / 1000);
+      if (s > bestS) { bestS = s; try { localStorage.setItem("lazyBest", s); } catch (e) {} }
+      showBest();
+      msg.textContent = "You moved. " + fmt(s) + " of pure argon. Try again?";
+      go.hidden = false; go.textContent = "Do nothing again";
+    }
+    function onMove(e) { if (!armed) return; stop(true); }
+    go.addEventListener("click", function () {
+      go.hidden = true; t0 = Date.now(); clock.textContent = "0:00"; msg.textContent = "Don't touch anything.";
+      tick = setInterval(function () {
+        var s = Math.floor((Date.now() - t0) / 1000);
+        clock.textContent = fmt(s);
+        for (var k = steps.length - 1; k >= 0; k--) { if (s >= steps[k].at) { msg.textContent = steps[k].text; break; } }
+      }, 250);
+      setTimeout(function () {
+        armed = true;
+        ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { document.addEventListener(ev, onMove, true); });
+      }, 300);
+    });
+    wrap.appendChild(clock); wrap.appendChild(msg); wrap.appendChild(go); wrap.appendChild(best);
+    return wrap;
   }
 
   function buildSlider(t, onDone) {
@@ -760,6 +809,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         else { node = document.createElement("img"); node.alt = ""; node.loading = "lazy"; }
         node.src = src; g.appendChild(node);
       });
+      if (d.lazy) g.appendChild(buildLazy(d.lazy.sort(function (a, b) { return a.at - b.at; })));
       if (d.slider) { var noteWasHidden = factBox.hidden; factBox.hidden = true; g.appendChild(buildSlider(d.slider, function () { factBox.hidden = noteWasHidden; })); }
       if (d.message) { var t = document.createElement("p"); t.textContent = d.message; g.appendChild(t); }
       var links = d.links.filter(function (l) { return safeUrl(l.url); });

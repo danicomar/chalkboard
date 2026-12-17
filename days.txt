@@ -22,6 +22,7 @@
 #   Trump:    one stat row: Stat | question | left value | right value | winner (left or right) | fact
 #   Find:     a spot-it photo: photo | across % | down % | text shown when found
 #   Slider:   drag between two ends: Left | Right | where the truth sits (0 to 100) | text after
+#   Lazy:     a do-nothing timer message: seconds = text shown from then on
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -152,7 +153,13 @@ Slider: Chlorine | Pee | 75 | Closer to pee than you'd hope. Good thing you swim
 Note: The smell is chlorine that has reacted with pee and sweat. A really clean pool barely smells at all.
 
 === Day 18 ===
-Note: Almost 1% of the air, and it reacts with nothing. Admirably calm.
+Heading: Argon comes from the Greek for lazy
+Lazy: 10 = Warming up.
+Lazy: 30 = Getting good at this.
+Lazy: 60 = One full minute. Respect.
+Lazy: 120 = Argon would be proud.
+Lazy: 300 = Fully noble.
+Note: Big presentation done. This week, be more argon.
 
 === Day 19 ===
 Note: Bananas, nerve signals, and a lovely lilac flame.
