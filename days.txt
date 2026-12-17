@@ -159,7 +159,7 @@ Lazy: 30 = Getting good at this.
 Lazy: 60 = One full minute. Respect.
 Lazy: 120 = Argon would be proud.
 Lazy: 300 = Fully noble.
-Note: Big presentation done. This week, be more argon.
+Note: You had a tough month preparing for the presentation last Friday. This week, be more argon.
 
 === Day 19 ===
 Note: Bananas, nerve signals, and a lovely lilac flame.
