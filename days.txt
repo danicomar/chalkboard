@@ -166,7 +166,7 @@ Note: You had a tough month preparing for the presentation last Friday. This wee
 Heading: Why is potassium K?
 Choice: Because P was already taken by phosphorus. | no
 Choice: K for kelp, where it was first found. | no
-Choice: Kalium. | yes | It comes from the Arabic word for plant ashes. The Dutch still call it that, so you've been living with K's real name all along.
+Choice: Because in Dutch it's called kalium. | yes | It comes from the Arabic word for plant ashes. The Dutch still call it that, so you've been living with K's real name all along.
 
 === Day 20 ===
 Note: Your bones. And your blackboard chalk.
