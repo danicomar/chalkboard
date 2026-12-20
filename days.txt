@@ -26,6 +26,7 @@
 #   Choice:   a multiple-choice option: text | yes or no | text shown when the right one is picked
 #   Zoom:     starts zoomed in, tap to zoom out: photo | across % | down % | zoom | text after
 #   Gap:      tap the empty seat: 20 Ca | 21 Sc | 22 Ti | photo shown after | line shown after
+#   Pick:     a tap-all-that-apply item: text | yes or no | reason shown after Check
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -179,6 +180,16 @@ Heading: Mendeleev saved this seat at the periodic table for scandium.
 Gap: 20 Ca | 21 Sc | 22 Ti | day21.jpg | Yours at our table has been waiting too. Welcome back.
 
 === Day 22 ===
+Heading: Which of these contain titanium? Tap all that do.
+Pick: Mum | yes | In her ankle.
+Pick: Papi | no | Not any more. He used to have a titanium bar in his arm.
+Pick: White paint | yes | Titanium makes the whitest white.
+Pick: Most white toothpastes | yes | Same reason, it makes them white.
+Pick: Mineral sunscreen | yes | It reflects the sun off your skin.
+Pick: Jet engines | yes | The big fan blades at the front.
+Pick: White sweets in Europe | no | Not since 2022, when the EU banned it in food.
+Pick: Blackboard chalk | no | That's calcium.
+Pick: Kitchen foil | no | That's aluminium.
 Note: As strong as steel at about half the weight, and it never rusts.
 
 === Day 23 ===

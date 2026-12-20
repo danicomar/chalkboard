@@ -241,6 +241,19 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .gap img { width: 100%; border-radius: 4px; border: 2px solid var(--chalk-faint); display: block; }
 .gift p.gline { margin: 0; font-family: var(--display); font-size: 1.3rem; color: var(--chalk); white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .gtile.filled { animation: none; } }
+.pickall { display: grid; gap: 8px; }
+.pickall .pitem { display: grid; gap: 2px; text-align: left; font: 600 1rem/1.25 var(--body, inherit); color: var(--chalk); background: rgba(236,235,228,0.04); border: 2px solid var(--chalk-faint); border-radius: 4px; padding: 10px 12px; cursor: pointer; }
+.pickall .pitem:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.pickall .pitem.on { border-color: var(--chalk); background: rgba(236,235,228,0.12); }
+.pickall .pitem.on > span:first-child::before { content: "\2713  "; }
+.pickall .pitem .pwhy { font-weight: 400; font-size: 0.85rem; color: var(--chalk-dim); }
+.pickall .pitem.ok { border-color: var(--sky); cursor: default; }
+.pickall .pitem.bad { border-color: var(--red); cursor: default; }
+.pickall .pitem .pv { font-family: var(--display); font-weight: 700; }
+.pickall .pitem.ok .pv { color: var(--sky); }
+.pickall .pitem.bad .pv { color: var(--red); }
+.pickall .btn2 { justify-self: start; font: 700 1rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 10px 16px; cursor: pointer; margin-top: 4px; }
+.pickall .btn2:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
@@ -386,7 +399,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider|lazy|choice|zoom|gap)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider|lazy|choice|zoom|gap|pick)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -401,6 +414,10 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
           var parts = val.split("|").map(function (x) { return x.trim(); });
           var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
           if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
+        else if (key === "pick") {
+          var pk = val.split("|").map(function (x) { return x.trim(); });
+          if (pk[0]) (cur.pick = cur.pick || []).push({ text: pk[0], yes: /^(y|yes|true)$/i.test(pk[1] || ""), why: pk[2] || "" });
         }
         else if (key === "gap") {
           var ga = val.split("|").map(function (x) { return x.trim(); });
@@ -453,7 +470,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider || d.lazy || d.choice || d.zoom || d.gap);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider || d.lazy || d.choice || d.zoom || d.gap || d.pick);
     });
     return out;
   }
@@ -468,6 +485,38 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (n >= units[k][0]) { var v = n / units[k][0]; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " " + units[k][1]; }
     }
     return String(Math.round(n));
+  }
+
+  function buildPickAll(items, onDone) {
+    var wrap = document.createElement("div"); wrap.className = "pickall";
+    var checked = false;
+    var els = items.map(function (it) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "pitem"; b.setAttribute("aria-pressed", "false");
+      var t = document.createElement("span"); t.textContent = it.text; b.appendChild(t);
+      b.addEventListener("click", function () {
+        if (checked) return;
+        var on = b.classList.toggle("on"); b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      wrap.appendChild(b); return b;
+    });
+    var go = document.createElement("button"); go.type = "button"; go.className = "btn2"; go.textContent = "Check";
+    var score = document.createElement("p"); score.className = "qscore"; score.hidden = true;
+    go.addEventListener("click", function () {
+      checked = true; go.hidden = true;
+      var n = 0;
+      items.forEach(function (it, k) {
+        var b = els[k], picked = b.classList.contains("on"), right = picked === it.yes;
+        if (right) n++;
+        b.classList.remove("on"); b.classList.add(right ? "ok" : "bad");
+        var w = document.createElement("span"); w.className = "pwhy";
+        var v = document.createElement("span"); v.className = "pv"; v.textContent = (it.yes ? "Yes. " : "No. ");
+        w.appendChild(v); w.appendChild(document.createTextNode(it.why)); b.appendChild(w);
+      });
+      score.hidden = false; score.textContent = "You got " + n + " of " + items.length + ".";
+      if (onDone) onDone();
+    });
+    wrap.appendChild(go); wrap.appendChild(score);
+    return wrap;
   }
 
   function buildGap(gp, onDone) {
@@ -914,6 +963,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         else { node = document.createElement("img"); node.alt = ""; node.loading = "lazy"; }
         node.src = src; g.appendChild(node);
       });
+      if (d.pick) { var noteP = factBox.hidden; factBox.hidden = true; g.appendChild(buildPickAll(d.pick, function () { factBox.hidden = noteP; })); }
       if (d.gap) { var noteG = factBox.hidden; factBox.hidden = true; g.appendChild(buildGap(d.gap, function () { factBox.hidden = noteG; })); }
       if (d.zoom && mediaUrl(d.zoom.src)) { var noteZ = factBox.hidden; factBox.hidden = true; g.appendChild(buildZoom(d.zoom, function () { factBox.hidden = noteZ; })); }
       if (d.choice) { var noteHid = factBox.hidden; factBox.hidden = true; g.appendChild(buildChoice(d.choice, function () { factBox.hidden = noteHid; })); }
