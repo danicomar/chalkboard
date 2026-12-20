@@ -27,6 +27,7 @@
 #   Zoom:     starts zoomed in, tap to zoom out: photo | across % | down % | zoom | text after
 #   Gap:      tap the empty seat: 20 Ca | 21 Sc | 22 Ti | photo shown after | line shown after
 #   Pick:     a tap-all-that-apply item: text | yes or no | reason shown after Check
+#   Story:    one story card, shown one at a time. The note appears after the last one
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -193,7 +194,11 @@ Pick: Kitchen foil | no | That's aluminium.
 Note: As strong as steel at about half the weight, and it never rusts.
 
 === Day 23 ===
-Note: Chrome vanadium steel is what good spanners are made of.
+Heading: The Spaniard who gave up
+Story: 1801, Mexico. A Spanish chemist, Andrés Manuel del Río, finds a new metal. Its salts come in so many colours that he calls it panchromium, "all colours".
+Story: A French expert checks his samples and tells him it's only chromium. Del Río believes him and backs down.
+Story: 1830. A Swedish chemist finds the metal again and names it vanadium. Soon after, it's confirmed: it was del Río's metal all along.
+Note: Trust your own results. Tomorrow: the element he was confused with.
 
 === Day 24 ===
 Note: The shine on old bike handlebars. And the last door before Christmas.
