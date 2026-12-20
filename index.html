@@ -66,7 +66,7 @@ body { margin: 0; overflow-x: hidden; }
   background: rgba(255,255,255,0.02);
   color: var(--chalk-faint); font: inherit; text-align: left;
   padding: 6px 7px; display: flex; flex-direction: column; justify-content: space-between;
-  cursor: not-allowed; transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  cursor: not-allowed; transition: transform .15s ease, border-color .9s ease, background .15s ease, color .9s ease;
 }
 .el .n { font-family: var(--mono); font-size: 0.72rem; line-height: 1; }
 .el .sym { font-family: var(--display); font-weight: 700; font-size: clamp(1.5rem, 7vw, 2.2rem); line-height: 1; text-align: center; }
@@ -83,6 +83,11 @@ body { margin: 0; overflow-x: hidden; }
   content: "✓"; position: absolute; bottom: 4px; right: 6px;
   font-family: var(--display); font-size: 0.9rem; color: var(--red);
 }
+.head h1 { transition: color 1.2s ease; }
+body.festive .head h1 { color: var(--red); }
+body.festive .head h1 .star { color: #5fbf7a; }
+body.festive .el.open.c-red { border-color: var(--red); color: #f19385; }
+body.festive .el.open.c-green { border-color: #5fbf7a; color: #8fdca6; }
 .legend { margin-top: 32px; font-family: var(--mono); font-size: 0.74rem; color: var(--chalk-dim); display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .legend b { color: var(--red); font-weight: 500; }
 
@@ -393,7 +398,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       var n = i + 1, isOpen = canOpen(n);
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "el " + (isOpen ? "open" : "locked") + (n === today ? " today" : "") + (isOpen && s.indexOf(n) >= 0 ? " seen" : "");
+      b.className = "el " + (isOpen ? "open" : "locked") + (n === today ? " today" : "") + (isOpen && s.indexOf(n) >= 0 ? " seen" : "") + (n % 2 ? " c-red" : " c-green");
       if (desktop.matches) { b.style.gridColumn = el[2]; b.style.gridRow = el[3]; }
       b.setAttribute("aria-label", el[1] + ", day " + n + (isOpen ? "" : ", opens " + n + " December"));
       if (!isOpen) b.setAttribute("aria-disabled", "true");
@@ -407,7 +412,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider|lazy|choice|zoom|gap|pick|story)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider|lazy|choice|zoom|gap|pick|story|colour)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -479,7 +484,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider || d.lazy || d.choice || d.zoom || d.gap || d.pick || d.story);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider || d.lazy || d.choice || d.zoom || d.gap || d.pick || d.story || d.colour);
     });
     return out;
   }
@@ -950,6 +955,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     document.getElementById("d-when").textContent = n + " December";
     document.getElementById("door-title").textContent = el[1];
     var factBox = document.getElementById("d-factbox");
+    if (d && d.colour) setTimeout(function () { setFestive(true); }, 500);
     document.getElementById("d-fact").textContent = (d && d.note) || "";
     var ans = document.getElementById("d-answer");
     ans.textContent = "";
@@ -1048,12 +1054,24 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
     ctx.clearRect(0, 0, W, H);
     specks.forEach(function (s) {
       if (!reduce) { s.y += s.v; s.w += 0.01; s.x += Math.sin(s.w) * 0.15; if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; } }
-      ctx.globalAlpha = s.a; ctx.fillStyle = "#ecebe4"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+      ctx.globalAlpha = s.a; ctx.fillStyle = s.col || "#ecebe4"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
     });
     if (!reduce) requestAnimationFrame(draw);
   }
+  function paintSpecks() {
+    var cols = ["#e2614f", "#5fbf7a", "#e2614f", "#5fbf7a", "#ecebe4"];
+    specks.forEach(function (s) { s.col = festive ? cols[Math.floor(Math.random() * cols.length)] : null; });
+  }
+  var festive = false;
+  function setFestive(on) {
+    festive = on; document.body.classList.toggle("festive", on); paintSpecks();
+    if (on && !PREVIEW) { try { localStorage.setItem("festive", "1"); } catch (e) {} }
+    if (reduce) draw();
+  }
+  window.setFestive = setFestive;
   size(); draw();
-  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { size(); if (reduce) draw(); }, 150); });
+  try { if (!PREVIEW && localStorage.getItem("festive") === "1") setFestive(true); } catch (e) {}
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { size(); paintSpecks(); if (reduce) draw(); }, 150); });
 })();
 </script>
 
