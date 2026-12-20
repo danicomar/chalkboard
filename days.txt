@@ -183,23 +183,24 @@ Gap: 20 Ca | 21 Sc | 22 Ti | day21.jpg | Yours at our table has been waiting too
 
 === Day 22 ===
 Heading: Which of these contain titanium? Tap all that do.
-Pick: Mum | yes | In her ankle.
-Pick: Papi | no | Not any more. He used to have a titanium bar in his arm.
 Pick: White paint | yes | Titanium makes the whitest white.
-Pick: Most white toothpastes | yes | Same reason, it makes them white.
-Pick: Mineral sunscreen | yes | It reflects the sun off your skin.
-Pick: Jet engines | yes | The big fan blades at the front.
-Pick: White sweets in Europe | no | Not since 2022, when the EU banned it in food.
-Pick: Blackboard chalk | no | That's calcium.
+Pick: Mum | yes | In her ankle.
 Pick: Kitchen foil | no | That's aluminium.
+Pick: Mineral sunscreen | yes | It reflects the sun off your skin.
+Pick: White sweets in Europe | no | Not since 2022, when the EU banned it in food.
+Pick: Papi | no | Not any more. He used to have a titanium bar in his arm.
+Pick: Jet engines | yes | The big fan blades at the front.
+Pick: Blackboard chalk | no | That's calcium.
+Pick: Most white toothpastes | yes | It's what makes them so white.
 Note: As strong as steel at about half the weight, and it never rusts.
 
 === Day 23 ===
 Heading: The Spaniard who gave up
 Story: 1801, Mexico. A Spanish chemist, Andrés Manuel del Río, finds a new metal. Its salts come in so many colours that he calls it panchromium, "all colours".
 Story: A French expert checks his samples and tells him it's only chromium. Del Río believes him and backs down.
-Story: 1830. A Swedish chemist finds the metal again and names it vanadium. Soon after, it's confirmed: it was del Río's metal all along.
-Note: Trust your own results. Tomorrow: the element he was confused with.
+Story: 1830. A Swedish chemist finds the metal again and names it vanadium.
+Story: Moral: trust your own results. (The French, not so much.)
+Note: Soon after, it was confirmed: it was del Río's metal all along. Tomorrow: the element he was confused with.
 
 === Day 24 ===
 Colour: on
