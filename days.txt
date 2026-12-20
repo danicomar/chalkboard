@@ -171,7 +171,7 @@ Choice: Because in Dutch it's called kalium. | yes | It comes from the Arabic wo
 
 === Day 20 ===
 Heading: Recognise this? It's from home.
-Zoom: day20.jpg | 43 | 13 | 6 | Our decalcifier. It takes the calcium out of the water before we drink it. Welcome home tomorrow.
+Zoom: day20.jpg | 43 | 13 | 6 | Our decalcifier. It takes the calcium out of the water before we drink it. Welcome home tomorrow!
 
 === Day 21 ===
 Note: A pinch of it in aluminium makes light, strong bike frames.
