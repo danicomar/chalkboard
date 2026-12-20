@@ -24,6 +24,7 @@
 #   Slider:   drag between two ends: Left | Right | where the truth sits (0 to 100) | text after
 #   Lazy:     a do-nothing timer message: seconds = text shown from then on
 #   Choice:   a multiple-choice option: text | yes or no | text shown when the right one is picked
+#   Zoom:     starts zoomed in, tap to zoom out: photo | across % | down % | zoom | text after
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -169,7 +170,8 @@ Choice: K for kelp, where it was first found. | no
 Choice: Because in Dutch it's called kalium. | yes | It comes from the Arabic word for plant ashes. The Dutch still call it that, so you've been living with K's real name all along.
 
 === Day 20 ===
-Note: Your bones. And your blackboard chalk.
+Heading: Recognise this? It's from home.
+Zoom: day20.jpg | 43 | 13 | 6 | Our decalcifier. It takes the calcium out of the water before we drink it. Welcome home tomorrow.
 
 === Day 21 ===
 Note: A pinch of it in aluminium makes light, strong bike frames.

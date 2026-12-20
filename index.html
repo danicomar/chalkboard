@@ -223,6 +223,12 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 .choice button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 .choice button.wrong { border-color: var(--red); opacity: 0.55; text-decoration: line-through; text-decoration-color: var(--red); cursor: default; }
 .choice button.win { border-color: var(--sky); color: var(--sky); }
+.zoomr { display: grid; gap: 10px; }
+.zstage { overflow: hidden; border: 2px solid var(--chalk-faint); border-radius: 4px; background: #000; }
+.zstage img { display: block; width: 100%; border: 0; border-radius: 0; transition: transform 1.6s ease; }
+.zoomr .btn2 { justify-self: start; font: 700 1rem var(--display); color: var(--chalk); background: rgba(236,235,228,0.05); border: 2px solid var(--chalk-dim); border-radius: 4px; padding: 10px 16px; cursor: pointer; }
+.zoomr .btn2:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .zstage img { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .qfill { transition: none; } .qopts button:hover:not(:disabled) { transform: none; } }
 .from { font-family: var(--display); font-size: 1.2rem; color: var(--chalk-dim); }
 .pending { color: var(--chalk-dim); font-style: italic; }
@@ -368,7 +374,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
 
 
   function parseDays(txt) {
-    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider|lazy|choice)\s*:\s*(.*)$/i;
+    var out = { days: {} }, cur = null, inNote = false, keys = /^(title|intro|heading|photo|video|audio|link|button|from|note|answer|reveal|quiz|swipe|guess|cards|trump|find|slider|lazy|choice|zoom)\s*:\s*(.*)$/i;
     txt.replace(/\r/g, "").split("\n").forEach(function (line) {
       if (/^\s*#/.test(line)) return;
       var m = line.match(/^\s*===\s*day\s*(\d+)\s*===\s*$/i);
@@ -383,6 +389,10 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
           var parts = val.split("|").map(function (x) { return x.trim(); });
           var opts = parts.slice(0, 2).map(function (o) { var mm = o.match(/^(.*?)\s*=\s*([\d.]+)\s*$/); return mm ? { name: mm[1], value: parseFloat(mm[2]) } : null; });
           if (opts[0] && opts[1]) cur.quiz.push({ a: opts[0], b: opts[1], fact: parts[2] || "" });
+        }
+        else if (key === "zoom") {
+          var zp = val.split("|").map(function (x) { return x.trim(); });
+          if (zp.length >= 4) cur.zoom = { src: zp[0], x: parseFloat(zp[1]), y: parseFloat(zp[2]), scale: parseFloat(zp[3]) || 4, text: zp[4] || "" };
         }
         else if (key === "choice") {
           var cp = val.split("|").map(function (x) { return x.trim(); });
@@ -427,7 +437,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       while (l.length && !l[0].trim()) l.shift();
       while (l.length && !l[l.length - 1].trim()) l.pop();
       d.message = l.join("\n");
-      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider || d.lazy || d.choice);
+      d.hasGift = !!(d.heading || d.message || d.links.length || d.media.length || d.quiz.length || d.swipe.length || d.guess.length || d.trump.length || d.find || d.slider || d.lazy || d.choice || d.zoom);
     });
     return out;
   }
@@ -442,6 +452,24 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
       if (n >= units[k][0]) { var v = n / units[k][0]; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " " + units[k][1]; }
     }
     return String(Math.round(n));
+  }
+
+  function buildZoom(z, onDone) {
+    var wrap = document.createElement("div"); wrap.className = "zoomr";
+    var stage = document.createElement("div"); stage.className = "zstage";
+    var img = document.createElement("img"); img.alt = ""; img.src = mediaUrl(z.src);
+    img.style.transformOrigin = z.x + "% " + z.y + "%"; img.style.transform = "scale(" + z.scale + ")";
+    stage.appendChild(img);
+    var go = document.createElement("button"); go.type = "button"; go.className = "btn2"; go.textContent = "Zoom out";
+    var res = document.createElement("p"); res.className = "sres"; res.hidden = true;
+    function out() {
+      if (go.hidden) return; go.hidden = true;
+      img.style.transform = "scale(1)";
+      setTimeout(function () { res.hidden = false; res.textContent = z.text; if (onDone) onDone(); }, 1500);
+    }
+    go.addEventListener("click", out); stage.addEventListener("click", out);
+    wrap.appendChild(stage); wrap.appendChild(go); wrap.appendChild(res);
+    return wrap;
   }
 
   function buildChoice(opts, onDone) {
@@ -844,6 +872,7 @@ dialog::backdrop { background: rgba(10,14,12,0.72); }
         else { node = document.createElement("img"); node.alt = ""; node.loading = "lazy"; }
         node.src = src; g.appendChild(node);
       });
+      if (d.zoom && mediaUrl(d.zoom.src)) { var noteZ = factBox.hidden; factBox.hidden = true; g.appendChild(buildZoom(d.zoom, function () { factBox.hidden = noteZ; })); }
       if (d.choice) { var noteHid = factBox.hidden; factBox.hidden = true; g.appendChild(buildChoice(d.choice, function () { factBox.hidden = noteHid; })); }
       if (d.lazy) g.appendChild(buildLazy(d.lazy.sort(function (a, b) { return a.at - b.at; })));
       if (d.slider) { var noteWasHidden = factBox.hidden; factBox.hidden = true; g.appendChild(buildSlider(d.slider, function () { factBox.hidden = noteWasHidden; })); }
