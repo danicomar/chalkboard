@@ -25,6 +25,7 @@
 #   Lazy:     a do-nothing timer message: seconds = text shown from then on
 #   Choice:   a multiple-choice option: text | yes or no | text shown when the right one is picked
 #   Zoom:     starts zoomed in, tap to zoom out: photo | across % | down % | zoom | text after
+#   Gap:      tap the empty seat: 20 Ca | 21 Sc | 22 Ti | photo shown after | line shown after
 #   Quiz:     a Which is saltier? round: Option A = % | Option B = % | fact shown after
 #
 # Anything else you type under a day is your message. Blank lines are kept.
@@ -174,7 +175,8 @@ Heading: Recognise this? It's from home.
 Zoom: day20.jpg | 43 | 13 | 6 | Our decalcifier. It takes the calcium out of the water before we drink it. Welcome home tomorrow!
 
 === Day 21 ===
-Note: A pinch of it in aluminium makes light, strong bike frames.
+Heading: Mendeleev saved this seat at the periodic table for scandium.
+Gap: 20 Ca | 21 Sc | 22 Ti | day21.jpg | Yours at our table has been waiting too. Welcome back.
 
 === Day 22 ===
 Note: As strong as steel at about half the weight, and it never rusts.
